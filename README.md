@@ -5,6 +5,8 @@ Ansible Playbook と複数のシェルスクリプトによって、ミドルウ
 
 - オリジナルサイト: [quarkusdroneshop.github.io](https://quarkusdroneshop.github.io)
 
+> **4 クラスタの一括構築・停止・再デプロイは [`droneshop.sh`](docs/runbook.md) を使います。** 手順は [運用手順書](docs/runbook.md) を参照してください。
+
 ## 動作確認済み環境
 
 | コンポーネント | バージョン |

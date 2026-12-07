@@ -22,6 +22,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+# 非対話実行用ヘルパー (ASSUME_YES=1 等で read をスキップ)
+source "${SCRIPT_DIR}/lib/noninteractive.sh"
 OPENMETADATASPACE="openmetadata"
 
 RED="\033[31m"
@@ -109,7 +111,7 @@ cleanup() {
     helm uninstall openmetadata -n "$OPENMETADATASPACE" 2>/dev/null || true
     helm uninstall openmetadata-dependencies -n "$OPENMETADATASPACE" 2>/dev/null || true
 
-    read -rp "本当にプロジェクトを削除してもよろしいですか？(yes/no): " DELETE_CONFREM
+    _ask_yes DELETE_CONFREM "本当にプロジェクトを削除してもよろしいですか？(yes/no): "
     if [ "$DELETE_CONFREM" = "yes" ]; then
         oc delete project "$OPENMETADATASPACE" --force --grace-period=0 2>/dev/null || true
         echo -e "${GREEN}プロジェクト ${OPENMETADATASPACE} を削除しました。${RESET}"

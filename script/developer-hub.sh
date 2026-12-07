@@ -42,6 +42,8 @@ OM_NAMESPACE="openmetadata"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # script/ から見たリポジトリルート（openshift/ などはここ基準）
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+# 非対話実行用ヘルパー (ASSUME_YES=1 等で read をスキップ)
+source "${SCRIPT_DIR}/lib/noninteractive.sh"
 
 # 色を変数に格納
 RED="\033[31m"
@@ -98,7 +100,7 @@ DOMAIN_NAME=$(oc get ingresses.config.openshift.io cluster -o jsonpath='{.spec.d
 echo -e "${YELLOW}Domain Name: $DOMAIN_NAME${RESET}"
 echo -e "-------------------------------------------"
 if [ "${1:-}" != "update-plugin" ]; then
-    read -rp "指定されたドメインで間違いないですか？(yes/no): " DOMAIN_CONFREM
+    _ask_yes DOMAIN_CONFREM "指定されたドメインで間違いないですか？(yes/no): "
     if [ "$DOMAIN_CONFREM" != "yes" ]; then
         echo -e "${RED}処理を中断します。${RESET}"
         exit 1
@@ -548,7 +550,112 @@ resetcustombuild() {
     echo -e "${GREEN}リセットビルド完了${RESET}"
 }
 
+# rhbk-operator (Red Hat build of Keycloak) 本体・DB(PostgresCluster)・Keycloak CR
+# が未導入の場合にインストールする。realm/client/user のセットアップ(REST API経由)
+# は既に Keycloak が動いている前提だったため、初回セットアップ時にここで前段の
+# インフラ導入まで面倒を見る。既に導入済みなら各ステップは idempotent にスキップされる。
+_ensure_keycloak_operator() {
+    echo -e "${BLUE}=== Keycloak Operator / DB / CR セットアップ確認 ===${RESET}"
+
+    if ! oc get ns keycloak &>/dev/null; then
+        oc new-project keycloak
+    fi
+
+    echo -e "${BLUE}[Operator] rhbk-operator Subscription 確認中...${RESET}"
+    oc apply -f "$REPO_ROOT/openshift/keycloak-operator.yaml"
+    echo -e "${BLUE}[Operator] Keycloak CRD の準備を待っています...${RESET}"
+    until oc get crd keycloaks.k8s.keycloak.org &>/dev/null; do sleep 5; done
+    echo -e "${BLUE}[Operator] CSV の Succeeded を待っています...${RESET}"
+    local csv_name csv_phase
+    for i in $(seq 1 60); do
+        csv_name=$(oc get sub rhbk-operator -n keycloak -o jsonpath='{.status.installedCSV}' 2>/dev/null)
+        if [ -n "$csv_name" ]; then
+            csv_phase=$(oc get csv "$csv_name" -n keycloak -o jsonpath='{.status.phase}' 2>/dev/null)
+            if [ "$csv_phase" == "Succeeded" ]; then
+                break
+            fi
+        fi
+        sleep 10
+    done
+    if [ "$csv_phase" != "Succeeded" ]; then
+        echo -e "${RED}ERROR: rhbk-operator CSV が Succeeded になりませんでした (現在: ${csv_phase:-unknown})${RESET}" >&2
+        exit 1
+    fi
+    echo -e "${GREEN}  → rhbk-operator インストール完了 (${csv_name})${RESET}"
+
+    # PostgresCluster CRD はこのクラスタに Crunchy Postgres Operator が
+    # 未導入だと存在しない(droneshopdb は別サイト(A/B/C)由来の環境では
+    # あらかじめ入っている前提だったが、このRHOAI/DHクラスタには無い)
+    if ! oc get crd postgresclusters.postgres-operator.crunchydata.com &>/dev/null; then
+        echo -e "${BLUE}[DB] crunchy-postgres-operator Subscription 確認中...${RESET}"
+        oc apply -f "$REPO_ROOT/openshift/crunchy-postgres-operator.yaml"
+        echo -e "${BLUE}[DB] PostgresCluster CRD の準備を待っています...${RESET}"
+        until oc get crd postgresclusters.postgres-operator.crunchydata.com &>/dev/null; do sleep 5; done
+        local pg_csv_name pg_csv_phase
+        for i in $(seq 1 60); do
+            pg_csv_name=$(oc get sub crunchy-postgres-operator -n openshift-operators -o jsonpath='{.status.installedCSV}' 2>/dev/null)
+            if [ -n "$pg_csv_name" ]; then
+                pg_csv_phase=$(oc get csv "$pg_csv_name" -n openshift-operators -o jsonpath='{.status.phase}' 2>/dev/null)
+                if [ "$pg_csv_phase" == "Succeeded" ]; then
+                    break
+                fi
+            fi
+            sleep 10
+        done
+        if [ "$pg_csv_phase" != "Succeeded" ]; then
+            echo -e "${RED}ERROR: crunchy-postgres-operator CSV が Succeeded になりませんでした (現在: ${pg_csv_phase:-unknown})${RESET}" >&2
+            exit 1
+        fi
+        echo -e "${GREEN}  → crunchy-postgres-operator インストール完了 (${pg_csv_name})${RESET}"
+    fi
+
+    echo -e "${BLUE}[DB] keycloakdb (PostgresCluster) 確認中...${RESET}"
+    if ! oc get postgrescluster keycloakdb -n keycloak &>/dev/null; then
+        oc apply -f "$REPO_ROOT/openshift/keycloak-db.yaml"
+    fi
+    # droneshopdb (openshift/postgres-cluster.yaml) と同じ既知の問題への対処:
+    # Pod の securityContext (fsGroup: 26 固定) が namespace の動的 SCC 範囲と
+    # 一致せず "unable to validate against any security context constraint" になるため
+    oc adm policy add-scc-to-user anyuid -z keycloakdb-instance -n keycloak &>/dev/null || true
+    oc adm policy add-scc-to-user anyuid -z keycloakdb-pgbackrest -n keycloak &>/dev/null || true
+    oc adm policy add-scc-to-user anyuid -z keycloakdb-repohost -n keycloak &>/dev/null || true
+
+    echo -e "${BLUE}[DB] keycloakdb-pguser-keycloak Secret の準備を待っています...${RESET}"
+    until oc get secret keycloakdb-pguser-keycloak -n keycloak &>/dev/null; do sleep 5; done
+    echo -e "${GREEN}  → keycloakdb 準備完了${RESET}"
+
+    # PostgreSQL 15+ ではデフォルトで public スキーマの CREATE 権限が
+    # DB owner(postgres)にしか無く、Crunchy の users[].databases はDB owner化までは
+    # しないため、keycloak ユーザーで Liquibase migration すると
+    # "permission denied for schema public" で起動失敗する。idempotent なので毎回流す
+    local pg_pod
+    pg_pod=$(oc get pods -n keycloak -l postgres-operator.crunchydata.com/role=master -o jsonpath='{.items[0].metadata.name}' 2>/dev/null)
+    if [ -n "$pg_pod" ]; then
+        oc exec -n keycloak "$pg_pod" -c database -- psql -U postgres -d keycloak -c "GRANT ALL ON SCHEMA public TO keycloak;" &>/dev/null || true
+    fi
+
+    echo -e "${BLUE}[CR] Keycloak CR 確認中...${RESET}"
+    DOMAIN_NAME="$DOMAIN_NAME" envsubst < "$REPO_ROOT/openshift/keycloak-cr.yaml" | oc apply -f-
+
+    echo -e "${BLUE}[CR] Keycloak Ready を待っています(数分かかることがあります)...${RESET}"
+    local ready
+    for i in $(seq 1 60); do
+        ready=$(oc get keycloak keycloak -n keycloak -o jsonpath='{.status.conditions[?(@.type=="Ready")].status}' 2>/dev/null)
+        if [ "$ready" == "True" ]; then
+            break
+        fi
+        sleep 10
+    done
+    if [ "$ready" != "True" ]; then
+        echo -e "${RED}WARNING: Keycloak CR が Ready になりませんでした。'oc get keycloak keycloak -n keycloak -o yaml' で確認してください。処理は続行します。${RESET}" >&2
+    else
+        echo -e "${GREEN}  → Keycloak CR Ready${RESET}"
+    fi
+}
+
 keycloak() {
+
+    _ensure_keycloak_operator
 
     # ===== Keycloak 設定値 =====
     # SSO URL は DOMAIN_NAME から自動導出 (apps.<DOMAIN_NAME>)
@@ -580,9 +687,18 @@ keycloak() {
     #  keycloak-initial-admin Secret の username で決まる。例: temp-admin 等)
     # 注意: bare な `local VAR` は環境変数からの値も空にシャドーイングしてしまうため、
     # 必ず `local VAR="${VAR:-}"` の形で既存の値を保持してから判定すること
+    # 初回導入直後は keycloak-initial-admin Secret に operator 生成のブートストラップ
+    # 管理者情報が入っているため、環境変数未指定でもまずそちらを優先して使う
+    local _initial_admin_user _initial_admin_pass
+    _initial_admin_user=$(oc get secret keycloak-initial-admin -n keycloak -o jsonpath='{.data.username}' 2>/dev/null | base64 -d 2>/dev/null || true)
+    _initial_admin_pass=$(oc get secret keycloak-initial-admin -n keycloak -o jsonpath='{.data.password}' 2>/dev/null | base64 -d 2>/dev/null || true)
+
     local KEYCLOAK_ADMIN="${KEYCLOAK_ADMIN:-}"
     if [ -n "$KEYCLOAK_ADMIN" ]; then
         echo -e "${YELLOW}環境変数 KEYCLOAK_ADMIN を使用します: ${KEYCLOAK_ADMIN}${RESET}"
+    elif [ -n "$_initial_admin_user" ]; then
+        KEYCLOAK_ADMIN="$_initial_admin_user"
+        echo -e "${YELLOW}keycloak-initial-admin Secret のユーザー名を使用します: ${KEYCLOAK_ADMIN}${RESET}"
     else
         read -rp "Keycloak 管理者ユーザー名を入力してください [admin]: " KEYCLOAK_ADMIN
         KEYCLOAK_ADMIN="${KEYCLOAK_ADMIN:-admin}"
@@ -591,6 +707,9 @@ keycloak() {
     local KEYCLOAK_ADMIN_PASSWORD="${KEYCLOAK_ADMIN_PASSWORD:-}"
     if [ -n "$KEYCLOAK_ADMIN_PASSWORD" ]; then
         echo -e "${YELLOW}環境変数 KEYCLOAK_ADMIN_PASSWORD を使用します${RESET}"
+    elif [ -n "$_initial_admin_pass" ]; then
+        KEYCLOAK_ADMIN_PASSWORD="$_initial_admin_pass"
+        echo -e "${YELLOW}keycloak-initial-admin Secret のパスワードを使用します${RESET}"
     else
         read -rsp "Keycloak 管理者パスワードを入力してください: " KEYCLOAK_ADMIN_PASSWORD
         echo ""
@@ -1067,7 +1186,20 @@ target_token() {
     fi
 }
 
+# droneshop.sh から呼ぶ場合は SITE_KUBECONFIG_{A,B,C} / SITE_DOMAIN_{A,B,C} を渡すと、
+# oc login (パスワード入力) の代わりにサイトごとの kubeconfig でクラスターを切り替える。
 _system_token_one() {
+    local _kv="SITE_KUBECONFIG_${2}"
+    local _saved_set=0 _saved=""
+    if [ -n "${KUBECONFIG+x}" ]; then _saved_set=1; _saved="$KUBECONFIG"; fi
+    if [ -n "${!_kv:-}" ]; then export KUBECONFIG="${!_kv}"; fi
+    local rc=0
+    _system_token_one_body "$@" || rc=$?
+    if [ "$_saved_set" = 1 ]; then export KUBECONFIG="$_saved"; else unset KUBECONFIG; fi
+    return $rc
+}
+
+_system_token_one_body() {
     # 1クラスター分のトークン取得処理（bash 3.x 互換）
     local CLUSTER_NAME="$1"
     local KEY="$2"
@@ -1080,7 +1212,8 @@ _system_token_one() {
     local CURRENT_URL
     CURRENT_URL=$(grep "K8S_CLUSTER_URL_${KEY}:" "$SECRETS_FILE" 2>/dev/null \
         | sed 's/.*"https:\/\/api\.\([^"]*\):6443".*/\1/' || true)
-    read -rp "${CLUSTER_NAME} (システム${KEY}) のドメイン [${CURRENT_URL:-未設定}]: " INPUT_DOMAIN
+    local _dv="SITE_DOMAIN_${KEY}" _kv="SITE_KUBECONFIG_${KEY}"
+    _ask_preset INPUT_DOMAIN "${CLUSTER_NAME} (システム${KEY}) のドメイン [${CURRENT_URL:-未設定}]: " "${!_dv:-}"
 
     local DOMAIN
     if [ -n "$INPUT_DOMAIN" ]; then
@@ -1095,10 +1228,18 @@ _system_token_one() {
 
     local API_URL="https://api.${DOMAIN}:6443"
     echo -e "${BLUE}=== ${CLUSTER_NAME} (${API_URL}) ===${RESET}"
-    oc login "$API_URL" -u admin --insecure-skip-tls-verify 2>/dev/null || {
-        echo -e "${RED}${CLUSTER_NAME} へのログインに失敗しました。スキップします${RESET}"
-        return 0
-    }
+    if [ -n "${!_kv:-}" ]; then
+        # kubeconfig 切替済み (呼び出し元ラッパーで設定)。ログイン状態だけ確認する
+        oc whoami &>/dev/null || {
+            echo -e "${RED}${CLUSTER_NAME}: kubeconfig (${!_kv}) が未ログインです。スキップします${RESET}"
+            return 0
+        }
+    else
+        oc login "$API_URL" -u admin --insecure-skip-tls-verify 2>/dev/null || {
+            echo -e "${RED}${CLUSTER_NAME} へのログインに失敗しました。スキップします${RESET}"
+            return 0
+        }
+    fi
 
     oc create serviceaccount "$SA_NAME" -n "$CICD_NS" 2>/dev/null || true
     oc adm policy add-cluster-role-to-user cluster-admin -z "$SA_NAME" -n "$CICD_NS" 2>/dev/null || true
@@ -1153,7 +1294,9 @@ system_token() {
 
     echo ""
     echo -e "${BLUE}RHDHクラスター (${RHDH_API}) に切り替えて適用中...${RESET}"
-    oc login "$RHDH_API" -u admin --insecure-skip-tls-verify 2>/dev/null || true
+    if [ -z "${SITE_KUBECONFIG_A:-}${SITE_KUBECONFIG_B:-}${SITE_KUBECONFIG_C:-}" ]; then
+        oc login "$RHDH_API" -u admin --insecure-skip-tls-verify 2>/dev/null || true
+    fi
     oc apply -f "$SECRETS_FILE" -n "$RHDH_NAMESPACE"
 
     # secrets-rhdh.yaml にはハードコードされた既定のDBパスワードが含まれており、

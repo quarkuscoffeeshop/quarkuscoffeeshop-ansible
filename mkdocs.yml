@@ -2,5 +2,6 @@ site_name: 'Ansible Deployment'
 docs_dir: docs
 nav:
   - ホーム: index.md
+  - 運用手順書: runbook.md
 plugins:
   - techdocs-core

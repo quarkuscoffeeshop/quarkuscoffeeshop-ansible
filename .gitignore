@@ -13,3 +13,7 @@ openmetadata_backup.sql
 secrets-rhdh.yaml
 backstage/.npmrc
 backstage/.containerignore
+
+# droneshop.sh (ラッパー) のローカル状態・認証情報
+clusters.env
+.droneshop/

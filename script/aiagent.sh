@@ -31,6 +31,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# 非対話実行用ヘルパー (ASSUME_YES=1 等で read をスキップ)
+source "${SCRIPT_DIR}/lib/noninteractive.sh"
 
 # ─── 定数 ──────────────────────────────────────────────────────────────────────
 AI_AGENT_NAMESPACE="ai-agent-platform"
@@ -105,7 +107,7 @@ if [[ "${1:-}" != "status" && "${1:-}" != "logs" ]]; then
     echo -e "${YELLOW}Cluster Domain : ${DOMAIN_NAME}${RESET}"
     echo -e "${YELLOW}Apps Domain    : ${APPS_DOMAIN}${RESET}"
     echo -e "-------------------------------------------"
-    read -rp "指定されたドメインで間違いないですか？(yes/no): " DOMAIN_CONFREM
+    _ask_yes DOMAIN_CONFREM "指定されたドメインで間違いないですか？(yes/no): "
     if [ "$DOMAIN_CONFREM" != "yes" ]; then
         echo -e "${RED}処理を中断します。${RESET}"
         exit 1
@@ -179,9 +181,9 @@ provision_keycloak() {
     local keycloak_realm="${KEYCLOAK_REALM:-ai-agent}"
 
     local keycloak_route_host
-    keycloak_route_host="$(oc get route keycloak -n "$keycloak_namespace" -o jsonpath='{.spec.host}' 2>/dev/null)"
+    keycloak_route_host="$(oc get route keycloak -n "$keycloak_namespace" -o jsonpath='{.spec.host}' 2>/dev/null || true)"
     if [ -z "$keycloak_route_host" ]; then
-        keycloak_route_host="$(oc get route -n "$keycloak_namespace" -o jsonpath='{.items[0].spec.host}' 2>/dev/null)"
+        keycloak_route_host="$(oc get route -n "$keycloak_namespace" -o jsonpath='{.items[0].spec.host}' 2>/dev/null || true)"
     fi
     if [ -z "$keycloak_route_host" ]; then
         echo -e "${YELLOW}  警告: ${keycloak_namespace} namespace に Keycloak の Route が見つかりません。レルム作成をスキップします${RESET}"
@@ -989,6 +991,11 @@ deploy() {
     BUSINESS_API_HOST=$(oc get route business-api -n "${AI_AGENT_NAMESPACE}" -o jsonpath='{.spec.host}' 2>/dev/null || echo "")
     CHAT_UI_HOST=$(oc get route chat-ui -n "${AI_AGENT_NAMESPACE}" -o jsonpath='{.spec.host}' 2>/dev/null || echo "")
     KEYCLOAK_HOST=$(oc get route keycloak -n keycloak -o jsonpath='{.spec.host}' 2>/dev/null || echo "")
+    if [ -z "${KEYCLOAK_HOST}" ]; then
+        # Route 名が "keycloak" 固定とは限らない (RHBK Operator が生成する
+        # keycloak-ingress-xxxxx のようなランダムサフィックス付き名前の場合がある)
+        KEYCLOAK_HOST=$(oc get route -n keycloak -o jsonpath='{.items[0].spec.host}' 2>/dev/null || echo "")
+    fi
     OPENMETADATA_HOST_EXT=$(oc get route om-proxy -n openmetadata -o jsonpath='{.spec.host}' 2>/dev/null || echo "")
     RHDH_HOST=$(oc get route backstage-developer-hub -n quarkusdroneshop-rhdh -o jsonpath='{.spec.host}' 2>/dev/null || echo "")
 
@@ -1192,7 +1199,7 @@ deploy_latest_image() {
 # ─── deploy-prod: 本番デプロイ ─────────────────────────────────────────────────
 deploy_prod() {
     echo -e "${RED}⚠ 本番環境へのデプロイを実行します。${RESET}"
-    read -rp "本当に本番 (prod) へデプロイしますか？(yes/no): " PROD_CONFIRM
+    _ask_yes PROD_CONFIRM "本当に本番 (prod) へデプロイしますか？(yes/no): "
     if [ "${PROD_CONFIRM}" != "yes" ]; then
         echo -e "${YELLOW}処理を中断しました。${RESET}"
         exit 0
@@ -1266,7 +1273,7 @@ cleanup() {
     echo -e "  - ${AI_AGENT_NAMESPACE}"
     echo -e "  - ${CICD_NAMESPACE}"
     echo ""
-    read -rp "続行しますか？(yes/no): " CLEANUP_CONFIRM
+    _ask_yes CLEANUP_CONFIRM "続行しますか？(yes/no): "
     if [ "${CLEANUP_CONFIRM}" != "yes" ]; then
         echo -e "${YELLOW}処理を中断しました。${RESET}"
         exit 0
@@ -1287,7 +1294,7 @@ cleanup() {
     oc delete all --all -n "${AI_AGENT_NAMESPACE}" \
         --force --grace-period=0 2>/dev/null || true
 
-    read -rp "Namespace 自体も削除しますか？(yes/no): " DELETE_NS
+    _ask_yes DELETE_NS "Namespace 自体も削除しますか？(yes/no): "
     if [ "${DELETE_NS}" = "yes" ]; then
         oc delete project "${AI_AGENT_NAMESPACE}" \
             --force --grace-period=0 2>/dev/null || true
@@ -1296,7 +1303,7 @@ cleanup() {
 
     # クローンしたリポジトリを削除
     if [ -d "${PLATFORM_DIR}" ]; then
-        read -rp "クローンしたリポジトリ (${PLATFORM_DIR}) も削除しますか？(yes/no): " DELETE_REPO
+        _ask_yes DELETE_REPO "クローンしたリポジトリ (${PLATFORM_DIR}) も削除しますか？(yes/no): "
         if [ "${DELETE_REPO}" = "yes" ]; then
             rm -rf "${PLATFORM_DIR}"
             echo -e "${GREEN}  → リポジトリを削除しました${RESET}"

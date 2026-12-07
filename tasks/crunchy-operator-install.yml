@@ -1,43 +1,115 @@
+- name: Retrieve Crunchy Postgres PackageManifest
+  kubernetes.core.k8s_info:
+    api_version: packages.operators.coreos.com/v1
+    kind: PackageManifest
+    name: crunchy-postgres-operator
+    namespace: "{{ project_namespace }}"
+  register: crunchy_manifest
+  when: not delete_deployment|bool
+  tags:
+    - postgres
+    - helm
+
+- name: Determine latest Crunchy Postgres CSV
+  set_fact:
+    crunchystartingCSV: "{{ crunchy_manifest | json_query('resources[*].status.channels[?name==`v5`].currentCSV') | first | first }}"
+  when: not delete_deployment|bool
+  tags:
+    - postgres
+    - helm
+
 - name: Create Crunchy Postgres for Kubernetes subscription
   kubernetes.core.k8s:
     state: present
     namespace: "{{ project_namespace }}"
     definition: "{{ lookup('template', 'crunchy-postgres-sub.yaml.j2') }}"
   when: not delete_deployment|bool
-  tags: 
+  tags:
     - postgres
-    - acm-workload
     - helm
 
 # wait for Postgres to be ready
-- name: Wait for Postgres CRD to be ready
-  kubernetes.core.k8s_info:
-    api_version: operators.coreos.com/v1alpha1
-    kind: ClusterServiceVersion
-    namespace: "openshift-operators"
-    field_selectors:
-      - metadata.name={{ crunchystartingCSV }}
-  register: r_pgo_crd
-  retries: 20
-  delay: 60
-  until: r_pgo_crd.resources | list | length == 1
+- name: Wait for Crunchy CSV to succeed
+  shell: "{{ oc_location }} get csv {{ crunchystartingCSV }} -n {{ project_namespace }} -o json"
+  register: csv_status
+  changed_when: false
+  retries: 30
+  delay: 20
+  until: (csv_status.stdout | from_json).status.phase == "Succeeded"
   when: not delete_deployment|bool
-  tags: 
-    - postgres
-    - acm-workload
-    - helm
 
-- name: Create Crunchy Postgres database instance 
+# CSV が Succeeded になっても PostgresCluster CRD が API discovery に
+# 反映されるまでわずかにラグがある。
+# `oc get crd <name>` の成功は CRD オブジェクトが etcd に存在することしか
+# 保証せず、APIサーバーが REST エンドポイントとして提供開始(Established)
+# したことは保証しない。kubernetes.core.k8s モジュールはタスクごとに discovery
+# をやり直すため、Established 前に次タスクへ進むと
+# "Failed to find exact match for ... PostgresCluster" で失敗する。
+# そのため status.conditions の Established=True を明示的に待つ。
+- name: Wait for PostgresCluster CRD to be Established
+  shell: >-
+    {{ oc_location }} get crd postgresclusters.postgres-operator.crunchydata.com
+    -o jsonpath='{.status.conditions[?(@.type=="Established")].status}'
+  register: r_pgo_crd
+  changed_when: false
+  retries: 20
+  delay: 15
+  until: r_pgo_crd.stdout == "True"
+  when: not delete_deployment|bool
+
+# `oc get crd ... Established` の確認が通っても、kubernetes.core.k8s モジュールは
+# Kubernetes Python クライアント自身が保持する API discovery キャッシュを使うため、
+# 複数レプリカの kube-apiserver 間でこのキャッシュの反映にラグが生じ、
+# "Failed to find exact match for ... PostgresCluster" で失敗することがある。
+# 5回×10秒(50秒)では足りない場合があるため、30回×10秒(5分)まで許容する。
+- name: Create Crunchy Postgres database instance
   kubernetes.core.k8s:
     state: present
     namespace: "{{ project_namespace }}"
+    apply: true
     definition: "{{ lookup('template', 'crunchy-postgres.yml.j2') }}"
+  register: r_pgo_create
+  retries: 30
+  delay: 10
+  until: r_pgo_create is succeeded
   when: not delete_deployment|bool
   tags:
     - postgres
-    - acm-workload
     - helm
 
+
+# CrunchyData PostgresCluster の instance/repo-host Pod は fsGroup: 26 を
+# 要求するが、namespace の openshift.io/sa.scc.supplemental-groups の
+# 許可レンジに 26 が含まれないと restricted-v2/v3 SCC を通せず Pod が
+# 作成できない (FailedCreate)。droneshopdb-instance / droneshopdb-repohost
+# の ServiceAccount に anyuid SCC を許可することで回避する。
+# RoleBinding の subject は名前参照のみで ServiceAccount の実体を必要と
+# しないため、PostgresCluster CR 作成直後(Pod 作成前)に投入してよい。
+- name: Allow droneshopdb ServiceAccounts to use anyuid SCC
+  kubernetes.core.k8s:
+    state: present
+    namespace: "{{ project_namespace }}"
+    definition:
+      apiVersion: rbac.authorization.k8s.io/v1
+      kind: RoleBinding
+      metadata:
+        name: "droneshopdb-{{ item }}-anyuid"
+        namespace: "{{ project_namespace }}"
+      roleRef:
+        apiGroup: rbac.authorization.k8s.io
+        kind: ClusterRole
+        name: system:openshift:scc:anyuid
+      subjects:
+        - kind: ServiceAccount
+          name: "droneshopdb-{{ item }}"
+          namespace: "{{ project_namespace }}"
+  loop:
+    - instance
+    - repohost
+  when: not delete_deployment|bool
+  tags:
+    - postgres
+    - helm
 
 - name: Get a list of all pods from any namespace
   kubernetes.core.k8s_info:
@@ -48,7 +120,6 @@
   when: not delete_deployment|bool
   tags:
     - postgres
-    - acm-workload
     - helm
 
 - name: Print return information from the previous task
@@ -58,24 +129,66 @@
   when: not delete_deployment|bool
   tags:
     - postgres
-    - acm-workload
     - helm
 
 # wait for Postgres to be ready
-- name: Wait for coffeeshopdb to be ready
+- name: Wait for droneshopdb to be ready
   kubernetes.core.k8s_info:
     api_version: postgres-operator.crunchydata.com/v1beta1
     kind: PostgresCluster
     namespace: "{{ project_namespace }}"
   register: r_pgo_status
   retries: 20
-  delay: 60
-  until: r_pgo_status.resources[0].status.conditions[1].status == 'True'
+  delay: 30
+  until:
+    - r_pgo_status.resources is defined
+    - r_pgo_status.resources | length > 0
+    - r_pgo_status.resources[0].status is defined
+    - r_pgo_status.resources[0].status.conditions is defined
+    - r_pgo_status.resources[0].status.conditions | length > 1
+    - r_pgo_status.resources[0].status.conditions[1].status == 'True'
   ignore_errors: true
   when: not delete_deployment|bool
   tags:
     - postgres
-    - acm-workload
+    - helm
+
+- name: Create Crunchy PGAdmin instance
+  kubernetes.core.k8s:
+    state: present
+    namespace: "{{ project_namespace }}"
+    apply: true
+    definition: "{{ lookup('template', 'pgadmin.yaml.j2') }}"
+  when: not delete_deployment|bool
+  tags:
+    - postgres
+    - helm
+
+# serviceName を設定しても、Operator が実際に Service を作成するまでには
+# reconcile の数秒〜十数秒のラグがある。Route はこの Service を参照するため、
+# 存在を確認してから作成する。
+- name: Wait for pgAdmin Service to be created
+  shell: "{{ oc_location }} get svc pgadmin4 -n {{ project_namespace }}"
+  register: r_pgadmin_svc
+  changed_when: false
+  retries: 20
+  delay: 15
+  until: r_pgadmin_svc.rc == 0
+  when: not delete_deployment|bool
+  ignore_errors: true
+  tags:
+    - postgres
+    - helm
+
+- name: Create pgAdmin Route
+  kubernetes.core.k8s:
+    state: present
+    namespace: "{{ project_namespace }}"
+    apply: true
+    definition: "{{ lookup('template', 'pgadmin-route.yaml.j2') }}"
+  when: not delete_deployment|bool
+  tags:
+    - postgres
     - helm
 
 - name: retrieve pullsecret
@@ -83,13 +196,12 @@
   kubernetes.core.k8s_info:
     api: v1
     kind: Secret
-    name: coffeeshopdb-pguser-coffeshopadmin
+    name: droneshopdb-pguser-droneshopadmin
     namespace: "{{ project_namespace }}"
   register: databasepassword
   when: not delete_deployment|bool
   tags:
     - postgres
-    - acm-workload
     - helm
 
 - name: Get the original cred secrets
@@ -100,7 +212,6 @@
   no_log: true
   tags:
     - postgres
-    - acm-workload
     - helm
 
 - name: Get postgress password
@@ -109,7 +220,6 @@
   when: not delete_deployment|bool
   tags: 
     - postgres
-    - acm-workload
     - helm
 
 - name: Delete Crunchy Postgres database instance 
@@ -121,21 +231,19 @@
   when: delete_deployment|bool
   tags: 
     - postgres
-    - acm-workload
     - helm
 
-- name: Remove an coffeeshopdb-repo-host
+- name: Remove an droneshopdb-repo-host
   kubernetes.core.k8s:
     state: absent
     api_version: apps/v1
     kind: StatefulSet
     namespace: "{{ project_namespace }}"
-    name: coffeeshopdb-repo-host
+    name: droneshopdb-repo-host
   ignore_errors: true
   when:  delete_deployment|bool
   tags: 
     - postgres
-    - acm-workload
     - helm
 
 - name: delete Crunchy Postgres  crd
@@ -144,7 +252,6 @@
   when:  delete_deployment|bool
   tags:
     - postgres
-    - acm-workload
     - helm
 
 - name: Remove Crunchy Postgres for Kubernetes subscription
@@ -156,7 +263,6 @@
   when:  delete_deployment|bool
   tags:
     - postgres
-    - acm-workload
     - helm
   
 

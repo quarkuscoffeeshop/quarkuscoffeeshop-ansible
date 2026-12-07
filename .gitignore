@@ -1,4 +1,19 @@
 source.envaider-env/bin/activate
 aider_setup.sh
 aider-env/bin/activate
+node_modules
 .aider*
+.DS_Store
+source.env
+skupper-token-a.yaml
+skupper-token-b.yaml
+skupper-token-c.yaml
+skupper-token-rhdh.yaml
+openmetadata_backup.sql
+secrets-rhdh.yaml
+backstage/.npmrc
+backstage/.containerignore
+
+# droneshop.sh (ラッパー) のローカル状態・認証情報
+clusters.env
+.droneshop/

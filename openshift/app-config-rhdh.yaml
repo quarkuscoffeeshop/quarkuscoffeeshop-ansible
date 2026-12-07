@@ -1,0 +1,367 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config-rhdh
+  namespace: quarkusdroneshop-rhdh
+  annotations:
+    rhdh.redhat.com/backstage-name: developer-hub
+
+data:
+  app-config-rhdh.yaml: |
+    app:
+      title: Red Hat Datamesh Hub
+      baseUrl: ${BASE_URL}
+      branding:
+        fullLogoWidth: 200
+        fullLogo: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYoAAABPCAYAAAD1LIKjAAABQmlDQ1BJQ0MgUHJvZmlsZQAAKJF9kM9KQlEQhz/LlEIi6O/CwF0RWmERtDSJCFqYGZS769U0UDsdb1S0bdkrBBG9QbVpES3bB1Gv0DaQoOQ2RyutqBmG+c5v5pwzDLR5LaWKXqBUdnRyYS60tp4O+Z/w0c8AEwxadkXFEoklaeEzf7fqPR6T7yLmrd/1f60rm6vYkt8kxmylHfCMCid2HWV4T7hPy1DCR4bzDT4xnGnwRb0nlYwL3wr32AUrK/wgHM606PkWLhV37I8ZzPSBXHl1RXK3RJA0y8wTIU5MnD96p+u9cbZQ7KPZJE8Bh5DcUeJFcsKLlLEZJywcZVJixuz45+6a2sEQzAblq8OmlrqEcw29vqY20iln0a5PlaWtr416qt7KxlS0wQGpd7y47vMw+K+gpl339dh1a2fQ/gg32++rs1iiKR/ZxwAAAFZlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA5KGAAcAAAASAAAARKACAAQAAAABAAABiqADAAQAAAABAAAATwAAAABBU0NJSQAAAFNjcmVlbnNob3QDciSEAAAB1WlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iWE1QIENvcmUgNi4wLjAiPgogICA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPgogICAgICA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIgogICAgICAgICAgICB4bWxuczpleGlmPSJodHRwOi8vbnMuYWRvYmUuY29tL2V4aWYvMS4wLyI+CiAgICAgICAgIDxleGlmOlBpeGVsWURpbWVuc2lvbj43OTwvZXhpZjpQaXhlbFlEaW1lbnNpb24+CiAgICAgICAgIDxleGlmOlBpeGVsWERpbWVuc2lvbj4zOTQ8L2V4aWY6UGl4ZWxYRGltZW5zaW9uPgogICAgICAgICA8ZXhpZjpVc2VyQ29tbWVudD5TY3JlZW5zaG90PC9leGlmOlVzZXJDb21tZW50PgogICAgICA8L3JkZjpEZXNjcmlwdGlvbj4KICAgPC9yZGY6UkRGPgo8L3g6eG1wbWV0YT4Kl+xlkQAAJfFJREFUeAHt3QW07UbVB/C0xV2K2yvuUtyLU9xdijuFAi0UK+4OC4dCixR3l+Lu7sUdijv55jf99um8vBy79u577L1WbnKTyWSyM7P/22bOLkceeWTfJSUHkgPJgeRAcmAKB3adcj5PJweSA8mB5EByoHIggSI7QnIgOZAcSA7M5EACxUz25MXkQHIgOZAcSKDIPpAcSA4kB5IDMzlwjJlX8+JUDvzgBz+Yei0vJAeSA8mBHZEDe+yxx2izEyhG2TL75I9//OPukEMO6Y5xjGTfbE7l1eRAcmBH4cCf//znbr/99ut23333bZqckm4blix+4sADD1y8cJZMDiQHkgObmAOz5FnGKDbxh8umJQeSA8mBzcCBBIrN8BWyDcmB5EByYBNzYMNdT//973+7f//733Xr+77bZZddKnvsY3Ni7HhYdhPzNZuWHEgOJAd2Gg5sKFAAiO9+97vd+973vu5d73pX97vf/a47znGO053whCecbCc60Ykmx+15x+21E5zgBN2xj33sneZD5IskB5IDyYHNyoF1BwoWxF/+8pfuU5/6VPfxj3+8+/KXv9wdccQR3c9+9rPun//8Z7fbbrvV7KFjHvOYXWyyicaO23PHO97xutOe9rTdTW960+7sZz97d/zjH3+z8jjblRxIDiQHdmgOrBtQ/O1vf6tg8JWvfKWL7Rvf+EYnBevUpz51d5WrXKX73ve+V0HDOYL+VKc6VXeOc5yj+8c//lG3v/71r91vf/vb7pvf/GZ1VbWcBiYnPelJq1Wirotf/OLdGc5whokrqy2bx8mB5EByIDmwcg6sKVCIOfzxj3/sfvrTn1YX05e+9KVqRXzhC1+o7qTTnOY0VaBf6EIX6vbcc89qXbznPe/plPvXv/5VBb/zJzvZybpf//rXFUic33XXXSsA2J/4xCeu1x1/5zvf6d7whjfU5/3iF7/oLn/5y1frgksq4hkrZ03emRxIDiQHkgM4sCZAQZjT/v/whz9U6+Hd735395GPfKT74Q9/WF1L4gkXvOAFqxVB8wcYXFJnOtOZumMd61jVNfXpT3+63suldOUrX7n7zW9+033961/vvv3tb1fXFIBgQZznPOfpLnCBC9R6n/rUp1Zg+tjHPlZBRfnb3/723dnOdrYKTNxaScmB5EByIDmwOg6sGihYEeINH/jAB7rXvva1VdgDDUAgphBuplOc4hRV+CsjZvGnP/2puqFYIO5X1vnDDz+8gox61SGAzcq4+tWvXi2G05/+9DWIzYL4yU9+Up8pKP7LX/6yWhef+cxnun333beW98yk5EByIDmQHFgdB1YFFAT5q1/96u51r3tddQMR2GITziOWBgH+1re+tVoFhP9//vOfuikTx8rZkPNxvzgES+IsZzlLd77zna+CDouDWwkI3OlOd+q++tWvdlxbnquOH/3oR92TnvSk7rOf/Wx34xvfuLvIRS5SM6tq5fknOZAcSA4kB5bmwKqAgpBmAchoYg0Q4AS5VFZ7qa82MYNpe9e+9a1vVWEvLhEUcYbf//73Nc7x85//vDvvec/biW9wP8l42rJlS816YpVoC9cUt9PXvva1moL7q1/9qrq7uLLOeMYzRtW5Tw4kB5IDyYElOLAioAjLwHyIL37xixUk4plA4kpXulLNXoq5Di1QOG43q7ACCCDDzXTWs561Zjm5l9A/+clPXgPjXFuC3p///Oe785///BUslBXzABKyo8zTUP76179+97nPfa7jhuKisl3xilesVklYJNHe3CcHkgPJgeTAbA6sCCgIZC4e1oSAtQwkbiKbYwL8Gte4RtX4nRsj7iUAwS0FbPx/yUtessYWBKmB0WUuc5lu77337j760Y9Wq8IzuZlYMALil73sZbtLX/rS1bpgMcQcjVvf+tY1VVZAnXXxwhe+sAa7b3azm3UXvvCFa9bUWJvyXHIgOZAcSA5sy4HdHvjABx607enZZ7h6LLMNKLiGuJVOecpTVuEswEw4sxpiItwwVRUICHi//vWv7w499NAKOoT+/vvv313qUpeq4MHSMKfiete7XgWMAB73eqYUXFaDGd7qMvdCPETbgNPNb37zCljAiMVhLgZA4raSbQXQVkqeoS7puEnJgeRAcmBn4MD73//+qqzzugxpXN0flmr+N5talpLspYgpAAqxg/ve977dgx70oAoUr3zlK6tLyrmTnOQkW81rOPLIIyvIPPe5z62ZSybMSWslxAl5AMN68Bzxi4te9KLdcY973CqYHQOjT3ziE93b3/72amEIXAMQwWzte+Mb31jBS/tYGcj173//+zUr61znOle1QprXysPkQHIgOZAcmMKBpYGC8H7zm9/cCS6zGlgLUlsFks95znN2BxxwQPe85z2vZh294x3vqAL63ve+d3X3mNcgM4or6RnPeEYV+CyJG93oRtUlZE4FkuFEY/cMs7mBg+cAJJtZ3LKenLd2lDkYn/zkJ2vmFctCYB2IAA3gYca29gEd9XI/CYYnJQeSA8mB5MB8DiwFFFJQCVsAQAgLJHMBOWau0PovcYlLVEENPGj9b3vb2+p5azIR1s694hWvqJPpAAKQEJtgdQQ5DwiAAKAYEoASo7CJh3BR2Zvo98EPfrCCE0Bjmahb8BuAiH1YTsSMbi6unJA35Gz+nxxIDiQHtuXAUkDhJ0BDcxc8ptGbC0Eo0/QRsJBhxNUj6A0YXv7yl9frluZgTTgnTiC4zM9vUl5LBL9zAtfcRWZ8y6YaiyvIlAIqsp08m+XBfeXZZz7zmbtrXvOa9RmsE3M+1GeNKTO/rS2VlBxIDiQHkgOzObAwULAaBI8FPAjka13rWtWl4xzB7FwQ68LcBecs+KfMi170onrZ/4S7+1kTrIwhCYybge1+cyFYAJbtGAKFTCnXBbTFTAAL4Q9UWDoxoY8FwtUkBgIwWCqW+0igGHI+/08OJAeSA9tyYOHUH9aEeQkELO1dCqpZ0zR3bqYWKDzG/9JbH/nIR9aZ1WITLA+Aw010xzvesQLGtk066keLzMZmdQh8C1a7ryUgIdvpmc98Zve0pz2tpsyycu52t7t197vf/SqISd09oixpjriZxEOAA4vCfIyk5EByIDmQHJjPgYWBwiqv3E7iAte97nWrwAUSgsUsinA9tY8EILHaqzJIrICFcatb3ap7yEMe0qmXVTAkYAIouJ0AhecEAQiC/q53vWvNcFLmale7WvfQhz60psWKk7BaABOw0E7WiDkX2u+8FF5prlxkScmB5EByIDkwnQNzXU8EqQA2kOC2kQZrbgP3EqE/zaJwHyHNJcTVoyziFjLrWlAZQMhCAgqW55CNZM9VtMcee1SgAAoh1N0rtmAinTkYfgiJ5cKFxZVlhVquLNYH15WVZ7WZNaQ+ICHA7dlSbLmqWD0Z1J7eQfJKciA5kByYCxRcPGIAhLVgNG1dGizh+ve//71q+oT10KIAEu985zvriq4myLEogIdlOQSwLash9kCYy2xiZbASAAVhTrBzcbEMAIogNJBgXci6UpYbyUS8a1/72t25z33uCl4+KaABPkDIXAqT7dQn/VYGlGcBEIF175NAkQMhOZAcSA5M58BCQCHllLuGxi8jKeY7AAoWxTCYTbALesePCrkv1lwisM2aJsz9joQMqND8zX2wpIdsKmmtAIYVQahbV8rzlGchABzLe6hLhtRQ2AMzQAIoxFWURVJvgYhz5l8IrnORDQPl01mWV5IDyYHkwP8WB+YCBXYIRHMd2XPZcO0Ai1jam6ANi4IwJ9S5nFghgEUsQtbThz/84XovcCHoBZ9veMMbVqHtHuDCzSVoDkQIf5vnHHzwwXVPoHN/mcltbsZweZD4fAEU6mOxsIzc67k297FoBLZZMWPT1qOu3CcHluGABAwrElB0nvzkJ1fFZJn7d6ayZIUYohT27UUWEz3wwANrgouJvpTUjSZJPYeXJY9MSBZP3dFoLlAQqGZCsxpisp1YgMl2rUUBKACAVV6tA8X/TwAbMMpzIwEUQWmCP8g5aauE9y1vecsKGlxLmMp9paNxWZltbW9uBHcRV1MI/zGwUI6lIcZxRMl80lm5sTxPRpW2ATIAJZ6xPYDCZMRh9hUAtsQIngnmrwXhI4vON1st+caPfexjJ9WUtcImFubk5IIH0pe5BfUtCsWORtPa/5rXvKYmWXgfqxQAi40iPwgmCzCIRW4MDolF7XdkgoxBSttakfFPmbMUj9+FwYftRU95ylOq4un5fgBNjHW9aGysUVRN9kUPf/jDd06g8HKAgoBlVXjpF7zgBd2W8lsQOiXB75pBI+Bt/SaL8Jn3cItb3KJmGkFwgphAUJ7wDiLk3W8T6/AsdZuHIWD9pje9qQIQkEBcYJYQ8SyBa8KUOys2y3WoxzMdC2ADCVrFxS52sdpOAMe6AFiAQhbX9ljS473vfW/3spe9LFixzV7sRQdbqTZmkO61117VEpQazK23WgIU0enVdf/7339FQGE9LqnMvoX1wWhaOxLNaj+LlyVsTPjhrI0kClX7fTzbWDQJtiUZgiz4oBvc4AZrChSsKgt7ojFFLp67EXvf4C1veUuVMXixHjRrrJFnu+++e42xbnR/WKt3nWtReFBYFLRdYGGZ78MOO6xqCwS/wc7a+NCHPlQtCRo74et3KWJCHaAABiyEFijaFyG8af0ARcBZrCMAQjmaP8vEMwW3pbeq30eIjVBlSQAIWrTnCoJLw3UP15mFAh0Tej5wZGS1bdkMxwS7zC5gBgiXpXAXLnvfRpQnSPSbHZVmtV+MTSKF+BfrcHvT4x73uK2Agmu3BYnt3b71fr615i53uctVmbBek2xnjTWKKwuLB2MtrPr15tdY/QsDBSFP6yaY+fYBhYFOKyd8CWIxCGWABD8cjT4Is9RByLeup7huDxQwnNuJNYGxBL+Z2iwZexoyIPBMQW5+YBuBDwCAkDYCFfWxJgCKgSHLyX3aTcuxAT8Atb2Je+Aud7lLbb/kAT/nCuj8IBPNmzuubSfLCthZWh0oCtJzMwQRBlxuQXjACkPKAn9E4EkmMJMdSHNB4O+yJNYTqwkTjtoSKdBchdE23yeAOp7hm2ib92P1tQTkvQvXFHfiLMIPfUt8Cl/0CSR5gSKhfdqJTne609X+yfUnOUKfRfqM/u1egl4cTaYc5QUt0n7PwU+k7nYcOEdZoghRVIBKxPdcQ2Pt9C25i1grvvcyhH+UDVY6evzjH7/w7d4D6HHVznOF6qu+gbLziNuY8NQvJa4MeTDsT/ort7Y+qj8Nr0/rb9qhrDHPwvEcdcmenEbApFXM5o2ReWNN3yHLkG9ojA1pHp/xKhRaYOOYws5zIlmIbF1XKkzoZ23l4/dlFnVfOmdflgPv99tvv768aF9M674IWv6gvgzwvgjcvgzGft999+3LR9imzmIO92XA9cX06ot7apvrJVDel0HVl5Tavsxt6MsigX0Z4H2ZAd4/4QlP6EsH6Utcon/xi1/cF2DolS8Cpi+g0pcfJuqL66IvPtZaf0mv7cvg7EvnqW3TRm0t6b29a0UY1bpKp6nHJZNqm/bM4kkRgJUPs8oscu22t71t5Z/2PexhD9uqDQV0+wKuk+vFRVWv25f4xeS8e234VfzAkzq8e1wb7gto9gU06/csnXircv4vExkrj8feoYDXVuULYNVnFjfj5Lx2FLCY/I/PxVVTy3mvYXvif+XimcV92e+5556TPqaMb1oy4yZlomyJifUFRCb1Fou2L3NrJv8///nPr/fod/Es/Vjfiv/VVeItfVEwJufiWomf9QW8F27/8DnRzgJ6/W1uc5vee0bdZaDXthZgm7xXe/+97nWvrd7FfSUwOykbdce+xHwmdRuP8RzjTpni7pyc02fienE9bVVnWWBzK54qV0CzL5mMW5VTp/FuTJEDypV5Uv0+++wzqbtkJm51T/HT1/4az8aDsu5bjz/xHm1/etWrXtUX8K/1kQ3KtNdn9bdhWe0voDtpW7Sh3d/hDneoz1h0jMwba+RF1I9P8Y72i/IZ76OO4mmo8jD+d60A0Vb1ts9Y9Pjud797X+a8jdazkCoNgSEWjY+2WCqscYDS0Eq0A5Po+EFpv1xPQ2JRQNZpricICW1p1tCey0hwjS/VvIsyuKq2worg+9UWzxT0FSzj55ZZxRcphsLnTVuDuEh5gSyBPnW6pj20PVbFZiNarN/pCKK1IHyg4Q2pdIauCJXKw+G1sf9pTSwsWm1L/hd4PLhkma2U7nOf+0z80+qgzd3udreryQeL1Okbm0BJ26fh0yIR7dxCkuJNQbTMMrBr34hzNMg2UBvn272sOkkXLfHvs26GxMIoAn6i0Q2vL/I/vlq2xgKZ+BGk32urRI7QGOOavV9nFKfTV4MkE7DW5pE+FFaEMSUm1loTXDJjxLoTs2AdtMTKEnds3VYsWz89LNWcHEAssbb/+IZBxt8jHvGIasmSKeSC97Zg5z3vec/6vaNs7J/+9KfXpIf4f7hfbX8b1hfa+XqOEc9chs9tG8k7cjTId3nAAx4Q/67LfmGgCCHvw/L36RziBcgyHcxHKWjOcekMyX0+wJjriTkvvnHQQQdVAaMObhid0iQ//zMFBQgN5LHB7HmeS5ByPXA16KAx+FzjxrJpA5dGAEWAybDN2/v/NvAlQQBx6Uk3NgmS4AQge+21V73mvbitkGsGb5BgNjCxMVXxQdDTku9mzss+AjRBlmxfKfl2TGlA5Hsgz+U+JLwctwFXIO8cVxuyflfR+upxsQaqG8hsfP1MAgWfe5A+F4PGc82zEdvRB2YRsHnOc55T3RIBwt4fb9VBAHLXhE8bP/FokfaPPRegEfiI60F/F38KV5tnjSUb6AN4wXXh2UGAbhGiFMV4pISFkNePjNkxwlOgiR71qEdV5cP3omwBuTbxgODHG2SVA/3Gd5eIMSTfWH2IC02/c2+xrOs5YNEqAfVk+cONKIGFQHz2s58dpyf7Wf1tUqg54KbiJtdO3+Axj3nM5CqXdWSJLTpG5o21SeWDg2X43N4KhClTUn2DvMd60lyg0MlYFAEUBqXfjqDJ0+gRv7DOrBMKQBNYQ4pgtmuAIcixzvWSl7ykdkjA4MNbHpwf2XMJG351zwMSnjWNgIOYhToNbG3lo3befZ5H2ARQ6BibFSgIqyDxmaDi3qtxGMLC4KONBrX3hICIa8M97ZzwMTjFKaQzBumIKyUWIFDnq6ZUBPkuQbPaZgAjygVhQoMmRPUHxDfre/qGvjEiUIuLslq8QFH/mUV3vvOdK98oIVKzER6zlglDgkR/Y9kEtTyZ1f4o3+7VFyRdU/aNFG/aclBbJs4BEu0AWJaqCfLdFyHPifhLKFjaDkDGSMwghLXvCDzFHfWN4KlvEv0sAMs49auW/Oe+e9uXgleEWVgdFDlA/cQnPnGr8RdxtLZtymgLy3JLySAa0iL9rb1H39TvtVPbwsoCIOZ/hXLgnkXHSLxj+5xZx8vyua2L58bzrJenzWjR/tDWs8zx0fbsjLvC9QQkgAJhz7yPoLTzAkVMecKYWweQEMK0EBQWRdRhoBuQNCkfR3BP57nJTW7SXec616n36nzIXoc3kKC3Z4UWXQv8/x91+gBM+Rh0hIYgHE2EVi7gRmAJGKpXsHIzAgVXRYm/TF4v0vrwiRuHdhUUfPI/HixCAJ3LhqYetJJ64t5pe1bAMqT9XD1I/xLUH5LvJ18dUASFsI//5+3bd42yBJ2Vh6NfO9+WW5S3UV+7D0Bzrg2UtgH6tkx7bxwvy8u478EPfnAFWi5bxKVLSLKchkRhiHJt25Rr/9dWQfVwTzkOF+Gwzvhf3UHcYLYhjblV228wLD/8fxkesVS4cSiOniFVvc1SW88xsgyfp6XuAzyyWfvXmxYGCowk5A1SgtpHDhTj4ydsMb4Em2s2A9OWkDYodKDWouDDpNnTHoALXzTNzrpN/LisAEwI4rKiAegEBAQwIkiHHQhIcCMceuihFRBos4DHfS996UurO4QmRDMEGNB4M1oUBiqBFYID70KzLUHYChKAl09XhhJhH26N4NlwP7TymK0BEpaMB+zcRa1LaFjHev3vWwbRlGjRgJ4lqZ+F1hRl7FkX3j3cmawQ/Sqs3NBc23tmHevLtGe8JxC5Q/Rp7pAx4dXW1ba/Pd8es3goRUi8ILTzcHs537oa/b9WBERpxtyMxgyXxzQCIPhOiaOU4GMoe9FW/5dEg6rVUmBYeBQ4KfIxcXIMVNvUUEpK6+qM9hB8G0GUATwJK8ukyOFck5WOkeFYG3ufZfg8dv9Gn1sYKAxIfktC2l7HiCCwj8snzJTmfiL4dRodi3mkUxH8NmBDSPO58jUrx5IgCHWcmHfRMsJ9OiAwkVrp2UCBmyrIxyFYBf8AmYUFmdwCwrQe7ic+cmWABaHiuSFsop7ttSfoaRk6MAFuuZQg0/9ZRQYtfiGuOJoiwv8xoGgFrPQ6GjPQBqB4gQgFrh1lDZqNAooQ6NogAcH7EGKUBQFYQEFYeUeCDYBIVmBthv9bn5QqiV/6hGQFGiJrMX4oS/2LUKvhmbnLvYcEjceAYlb7x553hStcYeLiEHw1BrxvO8tdmfUicSCWOzdlaxkMn6c/iF2IdRlr3MDikVy54QcXX6DMIX0JUCB8o+hRYiSUBAVoAEL9z9gFWsa0pf/1TXKDYJ5nlUSdq9kbR9rpuUjMiIxhUbjGOtKXlhkjs8baWFuX5fNYHRt5bi5QGKAGhU5t4BJUAnEEPhMWM7l0aBkGtIEs3sB3KeAqoEpYm3znIxCENCozeg1Owh6Y2KLzDRmgDbQ7HZz/NHzTfvc6iN/UooLa5qPrCCwaYKb93GEARKdmqjnPJ+2DhcYUdW2PvUFpa0kb999//+oicl47BQxppvjKTGYtBXi09zoGgrK6CFFBff53BMgNcAFW3xTAAyI83CgK5YEGr/2yigxQQCFzTh8BIAAj3Ijaxq0owM1SRDK09C2BcP0wgv6+6zLEogohJkArJsLqZWWN0az2j5WnTQM9gVNANsw4oiS1WW5jdazmHMvZ9/cbLvPoWc96VlXcKIXAxRakT+F/EMvXmNMfWeoRrA4lMsrZA3YWGjCnbOrbLZEHAGPZb9fWscgxzwdZEURpba0bbm1AscwYmTXWvPcYLcPnsfs38txRAYQ5T6SxelmDkYZFIxfwYT7TPggrE9sIJOhMe5E9wpSjuQMMASmDn2BSD6EEJAiFyKACCNPINVaCDxIWSZQ18LgoaNU6KB++doXFof20GR2QRcG/T+vh+9sMIBHvYa/9zHmC8/ASowCoLV9oajRu5QxMgM2Mn0YHlwwJ4I0HCIgCfQMD72lCgNO3Cy16Wl1reV4KNSFPo9QmFLEifY2ywc3WZi/59lIrpW4GcUEBFDwgDJUnkBcRiFGHPX4Ch/BR658UEwJjjGa1f6y8c1IYBbJlnXlnfc+3JlxDwE67dy3OW2cID+cRPhKk+CzzBxlLLDnnWedBxlSZ59BJDnCf/gTsW4ui7b+UO+OUazqsMt9dQJrber1BItq9yH7ZMTJtrE171jJ8nlbHRp3fpfhmZ0Y/mY00PsKf4EKEDmuCYGGO+sBcJdLKdC6dRSAIUotD0FzVATTCDCUMDEID3MBpTbf6kJE/ngWFacQ6I82Py4nGIy7BuqHpASlmLd8+ok2LbViSnFXBsvGRtJVQCQE18sjRU4SqmEeZJDd6fSNOeif85I5bhJTnWgKOQDIILwAt66od0HF9I/biAxSNyHIbPlP79JdpFuewvP/1T9opstz90P9cL0z5oy2eF/1nSrHJ6XntnxRsDoAza2qZd2pu39BDVpV+s0j/0J8WVb7EdiidvnsoCxv6Ygs+bNkxMm2szXvcMnyeV9dKrvMIUc645Ic01/XkhrAoCHnaKKHC/0/b2FLS1QSsaekRpGPCszhoIa4x4Qkpgq0l//OFEt40HfVppI0wG3YeGp5yzFYanz3/MS0HENHyLD3OldIKf9qizmhjzbiPEFi087dt3izH3q99x3ntUnZsIqRB3aYDzqtnPa4TlrMEZmi10559j3vco1qqXI0UDm5Pygki8CNjbNr9w/Ms5GVoXvvH6lpEMRq7b3ucM24WpUVBQn1kiazDzU7LjpFpY23eey7D53l1rfX1uUBBiwAUPioiwAl/AS2mow/Nvy32IH5ACBP0UNixeAKAUQ/h7Bhw0CZYCLJVnOdLZ/bbWAP81QasZ9uUITCcN/ihL8tC1pTsDIOVr5qbBTC05NnOyTSQ1qtdm9X11LY7j+dzAPBb1ptlaX2wIT360Y9e2Ooa3pv/JweSA0dxYC5QKEZIE7Qh7CGfzAXISRsFFgCAEOZyYnEwv2SjmL9AkENlmh1zW5wDkKhHOWa4QJb4gcHuOVxDBDu3FFByDJhYFJ7HojDBClioiyuKawmgeYb22JA9YAJAwAfIBFB4VtKOywGauWwZP7vLMuUC1f+khMrYWa+U0x2XY9ny5MDyHFgIKAACAS11lYVgOr0sB6b+Va961arhCzQT9DJ3gAhLQXBQwNVgFosQkyCk+fddJ6zFCIAN1xEAsZlw5T7PMilIgEsdBj9QYL3YABCgkdEEWNTBFcVnrA3t5pzYQkxUA36bMZi9/Cf8376DtWmpF1tSciA5sD4cWAgoaN0ykwhewl+wT3zBXi6y64Q6rV36ov8BAheP4DJN3yQqwpyLyaQ9gKIMK4SmL4NKRoRrspoEn11jOZgHQVuU1sZikDkVgIEtynmupbi5IGQC2ccW/wMVx2IoXFgCwWlRrE/HylqTA8mBnYcDCwGF1zUzWpYQTZ5AJnT5h2WkRNCZ8AYAhDFtnbXBJST1jeanHBeWSVLS44COiTxiHGILrBYEcICFjIh2k0XF4gBKLXFdEfjcSqwPz7JnsdiQtsY8BZO7TG5iKSUlB5IDyYHkwGwOLAwUBK5JQ/z/BDXXE41dZpMNOMhsAiRiAuIJAKDNudYUYMGyYGUQ+mITJlSxKkx6QqwG7iib+IRnchmZOcl6CFeUsiwQ5WVEhdXCrQQstEG7+a39dKVlzNUp6G0yTVJyIDmQHEgOzOfAwkChKnECE9kIZrGFI8rMTZYDAU0gm0jDncQiEGeQjSK4LTYhviDGQYirxz1mospxl/0EPIBFWADRdCABDKTeSqVlGWwpKblAhRVhVigXmLq1TdwEQIRLCUi4z8biYeXIqRfwTEoOJAeSA8mB+RzYrfyq10Hzix1dguuIkGUtsAgEsAllWUnSZk16Y2mwKgSQlTFzVnaStFgCXfosy0IAXIzDsgvuUScQCCHvqYAGmFgXCjCZeWvBNksHEPrqFM8QxBbMBkIAB5hpg2C4SXrulXVlaQ/B72XyvY9++6OOxGo8j0stKTmQHEgO7AwcMEGVsk2ZH9LSQEGIE8LiCTR3AWZgwR0FKMylYAVY5M/kN2VZGQQ+QDAZKkCDFeG6OrigCGCxg0jF5SqyeJgsKfeLbeyzzz418G3ehHJcW4LSQAlIAQvHguaC4FxOh5cZ5dpqdjlLhltqNZRAsRru5b3JgeTAZuTALKBYyvUUL0cbFzi25hC3j4wjgj7mK3DxEOIC4LKeBK5ZDjblaPdAwOxZQp67iUUBQLivBMAJfMFujRfYBjwC3hCvdRtxfakfCrpXvEN7CHNuJ7EUMQ1LCouxzJoBHO+X++RAciA5kBw4mgMrAoq43YQ58QfpqocddljNKmIhsCjMWSDg/SoXLV5MAWiwKoAFbZ9bihUig8o9LAtLYXMnyVAyYY/Ad5+4ArcUYJJpFSmvsVcHEABiAt4sCe1iAbFEAAWAiQyteIfcJweSA8mB5MBsDqwKKFQtzmBVScLdwnwCzywKQMANZU0oGr0Z1gQ+MGA5CC5b8ls2UyyQpj4WAFcVQHCeiwuYAAeptJ4Tm3kacWzvniAT9lg1nqsN1n9KSg4kB5IDyYHlObBqoPBI6zMJMBPmFugjsCN2QWBzD3FLARCT3WQmEeBmZ0t5BRyxYKBy0mwRa0CdrAzHsdWL5Q8rxNaSMqwGlo0YCPeYH1RJSg4kB5IDyYGVcWBNgMKjCeUDDjigavjiBNxOBL6MJ24nx2ITLAgbq4FFwGrgPhoSgS8Owl0kEC0A3c6NcI/MI3VyOwWZRCe7SUYUQGLxsCySkgPJgeRAcmBlHFgzoLCiK8vB7zgT8oeXTCNxChaDILOJeIAh3EXiB5HKCmQsqWF1WPUcXH5sB5DIaPK7AlxWLARWhwwrazyJYZi1LQgOHGLCnXiI+7RFoHws1WtlrMq7kgPJgeTA/yYH1gwosI8wp80LHHMzyWqyVtMYARNCXmyBRcDlROCb5b3l/4PWspZYIvEzptJfAYVgeCw2KJNJ/CGWJwcSAEj9ScmB5EByIDmweg6sKVBoDrCwPIbYAaEvVsGaiA0wsAwiCM0NJQDO+ojlQFyTvWQinRRZmU9AwmxvAGAZDgsI+tlVQAGcMqNp9Z0ha0gOJAeSA2McWHOg8BBZTnvvvXddokMMwmS52FgCrASuJctxAAEWBfAwUc78CUuAsDaAhXJSb1kJZnSzHPzOsviD2eBJyYHkQHIgObC+HFgXoIgmsy4s2WF+g6Ay95INxR44AAzgEQDS7gGN2IXJdpYi51oS1E7XUnA598mB5EByYH05sK5AEU0PoR77OG8PSGQ1+dU6VoRspphEZy/WAXCAjSwocQyWRlJyIDmQHEgObAwHNgQoZr2KOQ827qqk5EByIDmQHNh8HEjVfPN9k2xRciA5kBzYVBxIoNhUnyMbkxxIDiQHNh8HtrvrafOxZPEWHXLIIYsXzpLJgeRAcmAH5cAuJevoqDSkHfQFtlezrWyblBxIDiQHdiYOmHYwRgkUY1zJc8mB5EByIDkw4UDGKCasyIPkQHIgOZAcGONAAsUYV/JcciA5kBxIDkw4kEAxYUUeJAeSA8mB5MAYBxIoxriS55IDyYHkQHJgwoEEigkr8iA5kBxIDiQHxjjwf0Vv2zRZc47fAAAAAElFTkSuQmCC'
+
+    backend:
+      baseUrl: ${BASE_URL}
+
+      csp:
+        frame-src:
+          - "'self'"
+          - ${OM_HTTPS_URL}
+          - ${OM_PROXY_URL}
+
+      reading:
+        allow:
+          - host: github.com
+          - host: raw.githubusercontent.com
+
+      cors:
+        origin: ${BASE_URL}
+        credentials: true
+
+      auth:
+        externalAccess:
+          - type: legacy
+            options:
+              secret: "${BACKEND_SECRET}"
+              subject: legacy-default-config
+
+      database:
+        client: pg
+        connection:
+          host: backstage-psql-developer-hub
+          port: 5432
+          user: ${POSTGRES_USER}
+          password: ${POSTGRES_PASSWORD}
+          database: postgres
+
+    techdocs:
+      builder: local
+      generator:
+        runIn: local
+        mkdocs:
+          defaultPlugins: ['techdocs-core']
+      publisher:
+        type: local
+        
+    dynamicPlugins:
+      rootDirectory: /opt/app-root/src/dynamic-plugins-root
+
+      frontend:
+        defaultEnable:
+          techdocs: true
+          catalog: true
+          scaffolder: true
+          kubernetes: true
+          argocd: true
+        backstage-community.plugin-topology:
+          menuItems:
+            - name: openmetadata
+              title: データカタログ
+              icon: docs
+              to: '${OPENMETADATA_URL}/my-data'
+            - name: data-products
+              title: データプロダクト
+              icon: docs
+              to: '${OPENMETADATA_URL}/dataProduct'
+            - name: systems
+              title: システム
+              icon: docs
+              to: '${BASE_URL}/catalog?filters%5Bkind%5D=system&limit=20'
+            - name: test-reports
+              title: テスト
+              icon: docs
+              to: '${BASE_URL}/catalog?filters%5Bkind%5D=component&limit=20'
+          mountPoints:
+            - mountPoint: entity.page.topology/cards
+              importName: TopologyPage
+              config:
+                layout:
+                  gridColumn: "1 / -1"
+                  height: calc(100vh - 200px)
+          entityTabs:
+            - path: /topology
+              title: Topology
+              mountPoint: entity.page.topology
+        backstage-community.plugin-tekton:
+          entityTabs:
+            - path: /ci
+              title: CI
+              mountPoint: entity.page.ci
+        internal.plugin-test-report:
+          mountPoints:
+            - mountPoint: entity.page.test-report/cards
+              importName: TestReportContent
+              config:
+                layout:
+                  gridColumn: "1 / -1"
+                if:
+                  allOf:
+                    - isKind: component
+          entityTabs:
+            - path: /test-report
+              title: Test Report
+              mountPoint: entity.page.test-report
+              if:
+                allOf:
+                  - isKind: component
+        # internal.plugin-kafka-topic-request (旧プラグイン) は
+        # kafka-topic-request-scaffolder-actions (バックエンドのみ、フロントエンド
+        # モジュールなし) に置き換わり、ソースからも削除済み。
+        # この設定ブロックが残っていると、存在しないフロントエンドモジュールを
+        # RHDHがマウントしようとして "Attempt to get module 'PluginRoot' ..." の
+        # コンソールエラーになるため削除。
+        #
+        # internal.plugin-skupper-console は tgz が未生成 (Dockerfile / plugin-server.yaml
+        # のパッケージング未対応) のため、有効化するまでコメントアウトしておく。
+        # 有効化する際は、対応するtgzをビルド・integrityを更新のうえ、以下を復活させる。
+        # internal.plugin-skupper-console:
+        #   mountPoints:
+        #     - mountPoint: entity.page.skupper-console/cards
+        #       importName: SkupperConsoleContent
+        #       config:
+        #         layout:
+        #           gridColumn: "1 / -1"
+        #         if:
+        #           allOf:
+        #             - isKind: component
+        #   entityTabs:
+        #     - path: /skupper-console
+        #       title: Skupper Console
+        #       mountPoint: entity.page.skupper-console
+        #       if:
+        #         allOf:
+        #           - isKind: component
+      backend:
+        defaultEnable: true
+        disabledPlugins:
+          - lightspeed
+          - adoption-insights
+          - licensed-users-info
+          - extensions
+
+    auth:
+      environment: production
+      dangerouslyAllowSignInWithoutUserInCatalog: true
+
+      providers:
+        oidc:
+          production:
+            metadataUrl: ${AUTH_OIDC_METADATA_URL}
+            clientId: ${AUTH_OIDC_CLIENT_ID}
+            clientSecret: ${AUTH_OIDC_CLIENT_SECRET}
+            prompt: auto
+
+            signIn:
+              resolvers:
+                - resolver: emailMatchingUserEntityProfileEmail
+                - resolver: emailLocalPartMatchingUserEntityName
+
+      session:
+        secret: ${BACKEND_SECRET}
+
+    signInPage: oidc
+
+    catalog:
+      rules:
+        - allow:
+            - Component
+            - System
+            - API
+            - Resource
+            - Location
+            - Template
+            - User
+            - Group
+
+      locations:
+        - type: file
+          target: /opt/app-root/catalog/catalog-info.yaml
+
+        - type: url
+          target: https://github.com/quarkusdroneshop/developerhub-skeleton/blob/main/template.yaml
+
+        - type: url
+          target: https://github.com/quarkusdroneshop/developerhub-skeleton/blob/main/kafka-topic-request-template.yaml
+
+      ui:
+        create:
+          enabled: true
+      
+      providers:
+        github:
+          quarkusdroneshop:
+            organization: quarkusdroneshop
+            catalogPath: /catalog-info.yaml
+            filters:
+              branch: main
+              repository: >-
+                ^(quarkusdroneshop-web|quarkusdroneshop-counter|quarkusdroneshop-homeoffice|quarkusdroneshop-homeoffice-ui|quarkusdroneshop-inventory|quarkusdroneshop-qdca10|quarkusdroneshop-qdca10pro|quarkusdroneshop-reward)$
+            schedule:
+              frequency: { minutes: 30 }
+              timeout: { minutes: 3 }
+
+    featureFlags:
+      scaffolder: true
+
+    enabled:
+      kubernetes: true
+      argocd: true
+      tekton: true
+
+    integrations:
+      github:
+        - host: github.com
+          token: ${GITHUB_TOKEN}
+        
+    kubernetes:
+      clusterLocatorMethods:
+        - type: config
+          clusters:
+            - authProvider: serviceAccount
+              name: "${K8S_CLUSTER_NAME}"
+              serviceAccountToken: "${K8S_CLUSTER_TOKEN}"
+              url: "${K8S_CLUSTER_URL}"
+              skipTLSVerify: true
+            - authProvider: serviceAccount
+              name: "a-cluster"
+              serviceAccountToken: "${K8S_CLUSTER_TOKEN_A}"
+              url: "${K8S_CLUSTER_URL_A}"
+              skipTLSVerify: true
+            - authProvider: serviceAccount
+              name: "b-cluster"
+              serviceAccountToken: "${K8S_CLUSTER_TOKEN_B}"
+              url: "${K8S_CLUSTER_URL_B}"
+              skipTLSVerify: true
+            - authProvider: serviceAccount
+              name: "c-cluster"
+              serviceAccountToken: "${K8S_CLUSTER_TOKEN_C}"
+              url: "${K8S_CLUSTER_URL_C}"
+              skipTLSVerify: true
+
+      customResources:
+        - group: "tekton.dev"
+          apiVersion: "v1beta1"
+          plural: "pipelineruns"
+        - group: "tekton.dev"
+          apiVersion: "v1beta1"
+          plural: "taskruns"
+        - group: "tekton.dev"
+          apiVersion: "v1beta1"
+          plural: "pipelines"
+        - group: "tekton.dev"
+          apiVersion: "v1beta1"
+          plural: "tasks"
+        - group: "route.openshift.io"
+          apiVersion: "v1"
+          plural: "routes"
+        - group: "apps.openshift.io"
+          apiVersion: "v1"
+          plural: "deploymentconfigs"
+
+      serviceLocatorMethod:
+        type: singleTenant
+
+    tekton:
+      defaultNamespace: "quarkusdroneshop-cicd"
+
+    aiAgent:
+      baseUrl: ${AI_AGENT_BASE_URL}
+
+    argocd:
+      appLocatorMethods:
+        - type: config
+          instances:
+            - name: main
+              url: "${ARGOCD_INSTANCE_URL}"
+              username: "${ARGOCD_USERNAME}"
+              password: "${ARGOCD_PASSWORD}"
+
+    proxy:
+      '/argocd/api':
+        target: "${ARGOCD_INSTANCE_URL}/api/v1/"
+        changeOrigin: true
+        secure: false
+        headers:
+          Cookie:
+            $env: "${ARGOCD_AUTH_TOKEN}"
+
+      '/kubernetes-api':
+        target: "${K8S_CLUSTER_URL}"
+        changeOrigin: true
+        secure: false
+        headers:
+          Authorization: 'Bearer ${K8S_CLUSTER_TOKEN}'
+
+      '/target-cluster':
+        target: "${TARGET_K8S_CLUSTER_URL}"
+        changeOrigin: true
+        secure: false
+        headers:
+          Authorization: 'Bearer ${TARGET_K8S_CLUSTER_TOKEN}'
+
+      # A/B/C 各サイト向けの書き込み可能プロキシ (Namespace/PVC/Tekton作成用)。
+      # '/target-cluster' はローカルクラスタ固定のため、system_name に応じて
+      # サイトごとのクラスタへ実際にデプロイする場合はこちらを使う
+      # (developerhub-skeleton/template.yaml 参照)。K8S_CLUSTER_TOKEN_A/B/C
+      # (rhdh-k8s-plugin、閲覧専用)とは別に、Namespace/PVC/Pipeline作成権限を
+      # 持つ rhdh-proxy ServiceAccount のトークンを各サイトの quarkusdroneshop-cicd
+      # namespace に用意している。
+      '/target-cluster-a':
+        target: "${TARGET_K8S_CLUSTER_URL_A}"
+        changeOrigin: true
+        secure: false
+        headers:
+          Authorization: 'Bearer ${TARGET_K8S_CLUSTER_TOKEN_A}'
+
+      '/target-cluster-b':
+        target: "${TARGET_K8S_CLUSTER_URL_B}"
+        changeOrigin: true
+        secure: false
+        headers:
+          Authorization: 'Bearer ${TARGET_K8S_CLUSTER_TOKEN_B}'
+
+      '/target-cluster-c':
+        target: "${TARGET_K8S_CLUSTER_URL_C}"
+        changeOrigin: true
+        secure: false
+        headers:
+          Authorization: 'Bearer ${TARGET_K8S_CLUSTER_TOKEN_C}'
+
+    permission:
+      rbac:
+        admin:
+          users:
+            - name: user:default:nmushino
+
+        pluginsWithPermission:
+          - catalog
+          - scaffolder
+          - permission
+          - auth
+          - techdocs
+          - kubernetes
+          - catalog-import
+          - search
+          - cost-insights
+          - api-docs
+          - lighthouse
+          - catalog-graph
+          - tekton
+
+    licensedUsersInfo:
+      enabled: false

@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: QDCA10Pro
+  namespace: quarkusdroneshop-demo
+  labels:
+    app: QDCA10Pro
+    environment: production
+    category: droneshop
+spec:
+  template:
+    spec:
+      containers:
+       - name: QDCA10Pro
+         env:
+           - name: KAFKA_BOOTSTRAP_URLS
+             valueFrom:
+               configMapKeyRef:
+                 name: droneshop-config
+                 key: KAFKA_BOOTSTRAP_URLS
+           - name: APICURIO_REGISTRY_URL
+             valueFrom:
+               configMapKeyRef:
+                 name: droneshop-config
+                 key: APICURIO_REGISTRY_URL

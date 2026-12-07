@@ -1,13 +1,12 @@
 apiVersion: postgres-operator.crunchydata.com/v1beta1
 kind: PostgresCluster
 metadata:
-  name: coffeeshopdb
+  name: droneshopdb
   namespace: {{ project_namespace }}
 spec:
   backups:
     pgbackrest:
-      image: >-
-        registry.developers.crunchydata.com/crunchydata/crunchy-pgbackrest:ubi8-2.38-0
+      image: registry.connect.redhat.com/crunchydata/crunchy-pgbackrest@sha256:ccd5291f05c5d47345f32033840c4830e10a0e507c8e57f59b0271caccc37841
       repos:
         - name: repo1
           volume:
@@ -17,20 +16,27 @@ spec:
               resources:
                 requests:
                   storage: 1Gi
-  image: registry.developers.crunchydata.com/crunchydata/crunchy-postgres:ubi8-14.2-1
+  image: registry.connect.redhat.com/crunchydata/crunchy-postgres@sha256:583a290f224701d5215d4e44e723cb6c542b1306ced074cd4d3bbe5810f22c0b
   instances:
-    - dataVolumeClaimSpec:
+    - name: droneshopdb
+      replicas: 1
+      dataVolumeClaimSpec:
         accessModes:
           - ReadWriteOnce
         resources:
           requests:
             storage: 1Gi
-      name: ''
-      replicas: 1
   port: 5432
-  postgresVersion: 14
+  postgresVersion: {{ postgres_version }}
   users:
-    - databases:
-        - coffeeshopdb
-      name: coffeshopadmin
-
+    - name: {{ pgsql_username }}
+      databases:
+        - droneshopdb
+    - name: postgres
+      password:
+        type: AlphaNumeric
+  patroni:
+    dynamicConfiguration:
+      postgresql:
+        parameters:
+          shared_preload_libraries: "pg_stat_statements"

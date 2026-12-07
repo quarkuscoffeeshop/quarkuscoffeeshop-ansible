@@ -1,0 +1,1036 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: catalog-info
+  namespace: quarkusdroneshop-rhdh
+data:
+  catalog-info.yaml: |
+    apiVersion: backstage.io/v1alpha1
+    kind: User
+    metadata:
+      name: nmushino
+      annotations:
+        keycloak.org/id: 58e6ed84-3563-4def-9537-cbe22a040f79
+        backstage.io/email: nmushino@redhat.com
+    spec:
+      profile:
+        displayName: Noriaki Mushino
+        email: nmushino@redhat.com
+      memberOf:
+        - admins
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: User
+    metadata:
+      name: user1
+    spec:
+      profile:
+        displayName: User 1
+        email: user1@example.com
+      memberOf:
+        - admins
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: User
+    metadata:
+      name: user2
+    spec:
+      profile:
+        displayName: User 2
+        email: user2@example.com
+      memberOf:
+        - admins
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: User
+    metadata:
+      name: user3
+    spec:
+      profile:
+        displayName: User 3
+        email: user3@example.com
+      memberOf:
+        - admins
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Group
+    metadata:
+      name: admins
+    spec:
+      type: team
+      profile:
+        displayName: Administrators
+        email: nmushino@redhat.com
+      children: []
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: System
+    metadata:
+      name: a-cluster
+      description: DroneShopのフロントクラスタ
+    spec:
+      owner: team-a
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: System
+    metadata:
+      name: b-cluster
+      description: DroneShopのフロントサービスクラスタ
+    spec:
+      owner: team-b
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: System
+    metadata:
+      name: c-cluster
+      description: DroneShopのバックヤードクラスタ
+    spec:
+      owner: team-c
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Group
+    metadata:
+      name: team-a
+    spec:
+      type: team
+      profile:
+        displayName: Team A
+        email: team-a@example.com
+      children: []
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Group
+    metadata:
+      name: team-b
+    spec:
+      type: team
+      profile:
+        displayName: Team B
+        email: team-b@example.com
+      children: []
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Group
+    metadata:
+      name: team-c
+    spec:
+      type: team
+      profile:
+        displayName: Team C
+        email: team-c@example.com
+      children: []
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: shop-cluster-kafka-asite
+      title: "external-shop-cluster-kafka-asite:9094"
+      description: Aクラスタのデータハブ
+      annotations:
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/service/messagingServices/external-shop-cluster-kafka-asite%3A9094/%E3%83%88%E3%83%94%E3%83%83%E3%82%AF"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/service/messagingServices/external-shop-cluster-kafka-asite%3A9094/%E3%83%88%E3%83%94%E3%83%83%E3%82%AF"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: messaging
+      owner: user:default/nmushino
+      system: a-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: shop-cluster-kafka-bsite
+      title: "external-shop-cluster-kafka-bsite:9094"
+      description: Bクラスタのデータハブ
+      annotations:
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/service/messagingServices/external-shop-cluster-kafka-bsite%3A9094/%E3%83%88%E3%83%94%E3%83%83%E3%82%AF"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/service/messagingServices/external-shop-cluster-kafka-bsite%3A9094/%E3%83%88%E3%83%94%E3%83%83%E3%82%AF"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: messaging
+      owner: user:default/nmushino
+      system: b-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: shop-cluster-kafka-csite
+      title: "external-shop-cluster-kafka-csite:9094"
+      description: Cクラスタのデータハブ
+      annotations:
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/service/messagingServices/external-shop-cluster-kafka-csite%3A9094/%E3%83%88%E3%83%94%E3%83%83%E3%82%AF"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/service/messagingServices/external-shop-cluster-kafka-csite%3A9094/%E3%83%88%E3%83%94%E3%83%83%E3%82%AF"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: messaging
+      owner: user:default/nmushino
+      system: c-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: droneshopdb-asite-postgresql
+      description: DroneShop PostgreSQL データベース（Aクラスタ）
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/explore?quickFilter=%7B%22query%22%3A%7B%22bool%22%3A%7B%22must%22%3A%5B%7B%22bool%22%3A%7B%22should%22%3A%5B%7B%22term%22%3A%7B%22serviceType%22%3A%22postgres%22%7D%7D%5D%7D%7D%2C%7B%22bool%22%3A%7B%22should%22%3A%5B%7B%22term%22%3A%7B%22service.displayName.keyword%22%3A%22external-shop-cluster-postgres-asite%3A5432%22%7D%7D%5D%7D%7D%2C%7B%22bool%22%3A%7B%22should%22%3A%5B%7B%22term%22%3A%7B%22database.displayName%22%3A%22droneshopdb%22%7D%7D%5D%7D%7D%2C%7B%22bool%22%3A%7B%22should%22%3A%5B%7B%22term%22%3A%7B%22databaseSchema.displayName%22%3A%22droneshop%22%7D%7D%5D%7D%7D%2C%7B%22bool%22%3A%7B%22should%22%3A%5B%7B%22term%22%3A%7B%22entityType.keyword%22%3A%22table%22%7D%7D%5D%7D%7D%5D%7D%7D%7D&page=1&size=15"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: database
+      owner: user:default/nmushino
+      system: a-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: droneshopdb-bsite-postgresql
+      description: DroneShop PostgreSQL データベース（Bクラスタ）
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/explore?quickFilter=%7B%22query%22%3A%7B%22bool%22%3A%7B%22must%22%3A%5B%7B%22bool%22%3A%7B%22should%22%3A%5B%7B%22term%22%3A%7B%22serviceType%22%3A%22postgres%22%7D%7D%5D%7D%7D%2C%7B%22bool%22%3A%7B%22should%22%3A%5B%7B%22term%22%3A%7B%22service.displayName.keyword%22%3A%22external-shop-cluster-postgres-bsite%3A5432%22%7D%7D%5D%7D%7D%2C%7B%22bool%22%3A%7B%22should%22%3A%5B%7B%22term%22%3A%7B%22database.displayName%22%3A%22droneshopdb%22%7D%7D%5D%7D%7D%2C%7B%22bool%22%3A%7B%22should%22%3A%5B%7B%22term%22%3A%7B%22databaseSchema.displayName%22%3A%22droneshop%22%7D%7D%5D%7D%7D%2C%7B%22bool%22%3A%7B%22should%22%3A%5B%7B%22term%22%3A%7B%22entityType.keyword%22%3A%22table%22%7D%7D%5D%7D%7D%5D%7D%7D%7D&page=1&size=15"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: database
+      owner: user:default/nmushino
+      system: b-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: droneshopdb-csite-postgresql
+      description: DroneShop PostgreSQL データベース（Cクラスタ）
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/explore?quickFilter=%7B%22query%22%3A%7B%22bool%22%3A%7B%22must%22%3A%5B%7B%22bool%22%3A%7B%22should%22%3A%5B%7B%22term%22%3A%7B%22serviceType%22%3A%22postgres%22%7D%7D%5D%7D%7D%2C%7B%22bool%22%3A%7B%22should%22%3A%5B%7B%22term%22%3A%7B%22service.displayName.keyword%22%3A%22external-shop-cluster-postgres-csite%3A5432%22%7D%7D%5D%7D%7D%2C%7B%22bool%22%3A%7B%22should%22%3A%5B%7B%22term%22%3A%7B%22database.displayName%22%3A%22droneshopdb%22%7D%7D%5D%7D%7D%2C%7B%22bool%22%3A%7B%22should%22%3A%5B%7B%22term%22%3A%7B%22databaseSchema.displayName%22%3A%22droneshop%22%7D%7D%5D%7D%7D%2C%7B%22bool%22%3A%7B%22should%22%3A%5B%7B%22term%22%3A%7B%22entityType.keyword%22%3A%22table%22%7D%7D%5D%7D%7D%5D%7D%7D%7D&page=1&size=15"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: database
+      owner: user:default/nmushino
+      system: c-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: shop-asite-web-updates
+      description: "Kafka トピック: asite web-updates"
+      annotations:
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.web-updates"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.web-updates"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: topic
+      owner: user:default/nmushino
+      system: a-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: shop-asite-orders-in
+      description: "Kafka トピック: asite orders-in"
+      annotations:
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.orders-in"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.orders-in"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: topic
+      owner: user:default/nmushino
+      system: a-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: shop-asite-orders-up
+      description: "Kafka トピック: asite orders-up"
+      annotations:
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.orders-up"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.orders-up"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: topic
+      owner: user:default/nmushino
+      system: a-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: shop-asite-loyalty-updates
+      description: "Kafka トピック: asite loyalty-updates"
+      annotations:
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.loyalty-updates"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.loyalty-updates"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: topic
+      owner: user:default/nmushino
+      system: a-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: shop-asite-qdca10-in
+      description: "Kafka トピック: asite qdca10-in"
+      annotations:
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.qdca10-in"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.qdca10-in"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: topic
+      owner: user:default/nmushino
+      system: a-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: shop-asite-qdca10pro-in
+      description: "Kafka トピック: asite qdca10pro-in"
+      annotations:
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.qdca10pro-in"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.qdca10pro-in"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: topic
+      owner: user:default/nmushino
+      system: a-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: shop-bsite-inventory-in
+      description: "Kafka トピック: bsite inventory-in"
+      annotations:
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.inventory-in"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.inventory-in"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: topic
+      owner: user:default/nmushino
+      system: b-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: shop-bsite-inventory-up
+      description: "Kafka トピック: bsite inventory-up"
+      annotations:
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.inventory-out"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.inventory-out"
+
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: topic
+      owner: user:default/nmushino
+      system: b-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: shop-bsite-loyalty-updates
+      description: "Kafka トピック: bsite loyalty-updates"
+      annotations:
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.loyalty-updates"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.loyalty-updates"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: topic
+      owner: user:default/nmushino
+      system: b-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: shop-bsite-qdca10-in
+      description: "Kafka トピック: bsite qdca10-in"
+      annotations:
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.qdca10-in"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.qdca10-in"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: topic
+      owner: user:default/nmushino
+      system: b-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: shop-bsite-qdca10pro-in
+      description: "Kafka トピック: bsite qdca10pro-in"
+      annotations:
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.qdca10pro-in"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.qdca10pro-in"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: topic
+      owner: user:default/nmushino
+      system: b-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: shop-bsite-orders-in
+      description: "Kafka トピック: bsite orders-in"
+      annotations:
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.orders-in"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.orders-in"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: topic
+      owner: user:default/nmushino
+      system: b-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: shop-bsite-orders-up
+      description: "Kafka トピック: bsite orders-up"
+      annotations:
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.orders-up"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.orders-up"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: topic
+      owner: user:default/nmushino
+      system: b-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: shop-bsite-rewards
+      description: "Kafka トピック: bsite rewards"
+      annotations:
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.rewards"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.rewards"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: topic
+      owner: user:default/nmushino
+      system: b-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: Resource
+    metadata:
+      name: shop-asite-rewards
+      description: "Kafka トピック: asite rewards"
+      annotations:
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.rewards"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.rewards"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: topic
+      owner: user:default/nmushino
+      system: a-cluster
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: API
+    metadata:
+      name: kafka-asite-qdca10-in
+      description: "Kafka トピック: qdca10-in（QDCA10への注文指示）"
+      annotations:
+        backstage.io/kubernetes-cluster: a-cluster
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.qdca10-in/schema"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.qdca10-in/schema"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: asyncapi
+      lifecycle: production
+      owner: user:default/nmushino
+      system: a-cluster
+      definition: |
+        asyncapi: 2.6.0
+        info:
+          title: qdca10-in
+          version: 1.0.0
+          description: カウンターからQDCA10への注文チケット送信トピック
+        servers:
+          production:
+            url: shop-cluster-kafka-bootstrap:9092
+            protocol: kafka
+        channels:
+          qdca10-in:
+            description: QDCA10への注文チケットを送信するトピック
+            publish:
+              operationId: sendQdca10Order
+              message:
+                name: OrderTicket
+                contentType: application/json
+                payload:
+                  type: object
+                  properties:
+                    orderId:
+                      type: string
+                    item:
+                      type: string
+                    preparedBy:
+                      type: string
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: API
+    metadata:
+      name: kafka-asite-qdca10pro-in
+      description: "Kafka トピック: qdca10pro-in（QDCA10Proへの注文指示）"
+      annotations:
+        backstage.io/kubernetes-cluster: a-cluster
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.qdca10pro-in/schema"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.qdca10pro-in/schema"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: asyncapi
+      lifecycle: production
+      owner: user:default/nmushino
+      system: a-cluster
+      definition: |
+        asyncapi: 2.6.0
+        info:
+          title: qdca10pro-in
+          version: 1.0.0
+          description: カウンターからQDCA10Proへの注文チケット送信トピック
+        servers:
+          production:
+            url: shop-cluster-kafka-bootstrap:9092
+            protocol: kafka
+        channels:
+          qdca10pro-in:
+            description: QDCA10Proへの注文チケットを送信するトピック
+            publish:
+              operationId: sendQdca10proOrder
+              message:
+                name: OrderTicket
+                contentType: application/json
+                payload:
+                  type: object
+                  properties:
+                    orderId:
+                      type: string
+                    item:
+                      type: string
+                    preparedBy:
+                      type: string
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: API
+    metadata:
+      name: kafka-asite-web-updates
+      description: "Kafka トピック: web-updates（注文ステータス更新）"
+      annotations:
+        backstage.io/kubernetes-cluster: a-cluster
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.web-updates/schema"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.web-updates/schema"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: asyncapi
+      lifecycle: production
+      owner: user:default/nmushino
+      system: a-cluster
+      definition: |
+        asyncapi: 2.6.0
+        info:
+          title: web-updates
+          version: 1.0.0
+          description: カウンターからWebへの注文ステータス更新トピック
+        servers:
+          production:
+            url: shop-cluster-kafka-bootstrap:9092
+            protocol: kafka
+        channels:
+          web-updates:
+            description: 注文ステータス更新をWebに送信するトピック
+            publish:
+              operationId: sendWebUpdate
+              message:
+                name: DashboardUpdate
+                contentType: application/json
+                payload:
+                  type: object
+                  properties:
+                    orderId:
+                      type: string
+                    status:
+                      type: string
+                    item:
+                      type: string
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: API
+    metadata:
+      name: kafka-bsite-orders-up
+      description: "Kafka トピック: shop-bsite.orders-up（注文ステータス更新）"
+      annotations:
+        backstage.io/kubernetes-cluster: b-cluster
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.orders-up/schema"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.orders-up/schema"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: asyncapi
+      lifecycle: production
+      owner: user:default/nmushino
+      system: b-cluster
+      definition: |
+        asyncapi: 2.6.0
+        info:
+          title: shop-bsite.orders-up
+          version: 1.0.0
+          description: 注文ステータス更新トピック
+        servers:
+          production:
+            url: shop-cluster-kafka-bootstrap:9092
+            protocol: kafka
+        channels:
+          shop-bsite.orders-up:
+            description: 注文ステータス更新を受信するトピック
+            subscribe:
+              operationId: receiveOrderUpdate
+              message:
+                name: OrderUpdate
+                contentType: application/json
+                payload:
+                  type: object
+                  properties:
+                    orderId:
+                      type: string
+                    status:
+                      type: string
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: API
+    metadata:
+      name: kafka-bsite-inventory-in
+      description: "Kafka トピック: shop-asite.inventory-in（在庫補充指示受信）"
+      annotations:
+        backstage.io/kubernetes-cluster: b-cluster
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.inventory-in/schema"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.inventory-in/schema"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: asyncapi
+      lifecycle: production
+      owner: user:default/nmushino
+      system: b-cluster
+      definition: |
+        asyncapi: 2.6.0
+        info:
+          title: shop-asite.inventory-in
+          version: 1.0.0
+          description: 在庫補充指示を受信するトピック
+        servers:
+          production:
+            url: shop-cluster-kafka-bootstrap:9092
+            protocol: kafka
+        channels:
+          shop-asite.inventory-in:
+            description: 在庫補充コマンドを受信するトピック
+            subscribe:
+              operationId: receiveRestockCommand
+              message:
+                name: RestockItemCommand
+                contentType: application/json
+                payload:
+                  type: object
+                  properties:
+                    item:
+                      type: string
+                    quantity:
+                      type: integer
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: API
+    metadata:
+      name: kafka-bsite-inventory-out
+      description: "Kafka トピック: inventory-out（在庫更新通知）"
+      annotations:
+        backstage.io/kubernetes-cluster: b-cluster
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.inventory-out/schema"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.inventory-out/schema"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: asyncapi
+      lifecycle: production
+      owner: user:default/nmushino
+      system: b-cluster
+      definition: |
+        asyncapi: 2.6.0
+        info:
+          title: inventory-out
+          version: 1.0.0
+          description: 在庫更新結果を通知するトピック
+        servers:
+          production:
+            url: shop-cluster-kafka-bootstrap:9092
+            protocol: kafka
+        channels:
+          inventory-out:
+            description: 在庫更新結果を送信するトピック
+            publish:
+              operationId: notifyInventoryUpdate
+              message:
+                name: InventoryUpdate
+                contentType: application/json
+                payload:
+                  type: object
+                  properties:
+                    item:
+                      type: string
+                    quantity:
+                      type: integer
+                    status:
+                      type: string
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: API
+    metadata:
+      name: kafka-bsite-qdca10-in
+      description: "Kafka トピック: shop-asite.qdca10-in（QDCA10注文チケット受信）"
+      annotations:
+        backstage.io/kubernetes-cluster: b-cluster
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.qdca10-in/schema"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.qdca10-in/schema"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: asyncapi
+      lifecycle: production
+      owner: user:default/nmushino
+      system: b-cluster
+      definition: |
+        asyncapi: 2.6.0
+        info:
+          title: shop-asite.qdca10-in
+          version: 1.0.0
+          description: QDCA10が注文チケットを受信するトピック
+        servers:
+          production:
+            url: shop-cluster-kafka-bootstrap:9092
+            protocol: kafka
+        channels:
+          shop-asite.qdca10-in:
+            description: QDCA10への注文チケットを受信するトピック
+            subscribe:
+              operationId: receiveQdca10Order
+              message:
+                name: OrderTicket
+                contentType: application/json
+                payload:
+                  type: object
+                  properties:
+                    orderId:
+                      type: string
+                    item:
+                      type: string
+                    preparedBy:
+                      type: string
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: API
+    metadata:
+      name: kafka-bsite-orders-up
+      description: "Kafka トピック: orders-up（注文完了通知）"
+      annotations:
+        backstage.io/kubernetes-cluster: b-cluster
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.orders-up/schema"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.orders-up/schema"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: asyncapi
+      lifecycle: production
+      owner: user:default/nmushino
+      system: b-cluster
+      definition: |
+        asyncapi: 2.6.0
+        info:
+          title: orders-up
+          version: 1.0.0
+          description: QDCA10/QDCA10Proからカウンターへの注文完了通知トピック
+        servers:
+          production:
+            url: shop-cluster-kafka-bootstrap:9092
+            protocol: kafka
+        channels:
+          orders-up:
+            description: 注文完了をカウンターに通知するトピック
+            publish:
+              operationId: notifyOrderUp
+              message:
+                name: OrderUp
+                contentType: application/json
+                payload:
+                  type: object
+                  properties:
+                    orderId:
+                      type: string
+                    item:
+                      type: string
+                    preparedBy:
+                      type: string
+                    completedAt:
+                      type: string
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: API
+    metadata:
+      name: kafka-bsite-eighty-six
+      description: "Kafka トピック: eighty-six（在庫切れ通知）"
+      annotations:
+        backstage.io/kubernetes-cluster: b-cluster
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.eighty-six/schema"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.eighty-six/schema"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: asyncapi
+      lifecycle: production
+      owner: user:default/nmushino
+      system: b-cluster
+      definition: |
+        asyncapi: 2.6.0
+        info:
+          title: eighty-six
+          version: 1.0.0
+          description: 在庫切れ（86）通知トピック
+        servers:
+          production:
+            url: shop-cluster-kafka-bootstrap:9092
+            protocol: kafka
+        channels:
+          eighty-six:
+            description: 在庫切れ商品を通知するトピック
+            publish:
+              operationId: notifyEightySix
+              message:
+                name: EightySixEvent
+                contentType: application/json
+                payload:
+                  type: object
+                  properties:
+                    item:
+                      type: string
+                    reason:
+                      type: string
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: API
+    metadata:
+      name: kafka-bsite-qdca10pro-in
+      description: "Kafka トピック: shop-asite.qdca10pro-in（QDCA10Pro注文チケット受信）"
+      annotations:
+        backstage.io/kubernetes-cluster: b-cluster
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.qdca10pro-in/schema"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.qdca10pro-in/schema"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: asyncapi
+      lifecycle: production
+      owner: user:default/nmushino
+      system: b-cluster
+      definition: |
+        asyncapi: 2.6.0
+        info:
+          title: shop-asite.qdca10pro-in
+          version: 1.0.0
+          description: QDCA10Proが注文チケットを受信するトピック
+        servers:
+          production:
+            url: shop-cluster-kafka-bootstrap:9092
+            protocol: kafka
+        channels:
+          shop-asite.qdca10pro-in:
+            description: QDCA10Proへの注文チケットを受信するトピック
+            subscribe:
+              operationId: receiveQdca10proOrder
+              message:
+                name: OrderTicket
+                contentType: application/json
+                payload:
+                  type: object
+                  properties:
+                    orderId:
+                      type: string
+                    item:
+                      type: string
+                    preparedBy:
+                      type: string
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: API
+    metadata:
+      name: kafka-bsite-rewards
+      description: "Kafka トピック: rewards（ロイヤリティリワード送信）"
+      annotations:
+        backstage.io/kubernetes-cluster: b-cluster
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.rewards/schema"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-bsite%3A9094.rewards/schema"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: asyncapi
+      lifecycle: production
+      owner: user:default/nmushino
+      system: b-cluster
+      definition: |
+        asyncapi: 2.6.0
+        info:
+          title: rewards
+          version: 1.0.0
+          description: ロイヤリティリワードイベント送信トピック
+        servers:
+          production:
+            url: shop-cluster-kafka-bootstrap:9092
+            protocol: kafka
+        channels:
+          rewards:
+            description: リワードイベントを送信するトピック
+            publish:
+              operationId: sendReward
+              message:
+                name: RewardEvent
+                contentType: application/json
+                payload:
+                  type: object
+                  properties:
+                    customerId:
+                      type: string
+                    rewardPoints:
+                      type: integer
+                    orderId:
+                      type: string
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: API
+    metadata:
+      name: kafka-asite-orders-in
+      description: "Kafka トピック: orders-in（注文受付）"
+      annotations:
+        backstage.io/kubernetes-cluster: a-cluster
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.orders-in/schema"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.orders-in/schema"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: asyncapi
+      lifecycle: production
+      owner: user:default/nmushino
+      system: a-cluster
+      definition: |
+        asyncapi: 2.6.0
+        info:
+          title: orders-in
+          version: 1.0.0
+          description: Webからカウンターへの注文受付トピック
+        servers:
+          production:
+            url: shop-cluster-kafka-bootstrap:9092
+            protocol: kafka
+        channels:
+          orders-in:
+            description: 注文を受け付けるトピック
+            publish:
+              operationId: placeOrder
+              message:
+                name: PlaceOrderCommand
+                contentType: application/json
+                payload:
+                  type: object
+                  properties:
+                    orderId:
+                      type: string
+                    item:
+                      type: string
+                    quantity:
+                      type: integer
+                    location:
+                      type: string
+    ---
+    apiVersion: backstage.io/v1alpha1
+    kind: API
+    metadata:
+      name: kafka-asite-loyalty-updates
+      description: "Kafka トピック: loyalty-updates（ロイヤリティ更新）"
+      annotations:
+        backstage.io/kubernetes-cluster: a-cluster
+        openmetadata/explore-url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.loyalty-updates/schema"
+      links:
+        - url: "http://openmetadata-openmetadata.{{ ocp_apps_domain }}/topic/external-shop-cluster-kafka-asite%3A9094.loyalty-updates/schema"
+          title: データカタログ
+          icon: dashboard
+    spec:
+      type: asyncapi
+      lifecycle: production
+      owner: user:default/nmushino
+      system: a-cluster
+      definition: |
+        asyncapi: 2.6.0
+        info:
+          title: loyalty-updates
+          version: 1.0.0
+          description: ロイヤリティポイント更新通知トピック
+        servers:
+          production:
+            url: shop-cluster-kafka-bootstrap:9092
+            protocol: kafka
+        channels:
+          loyalty-updates:
+            description: ロイヤリティ更新情報を受信するトピック
+            subscribe:
+              operationId: receiveLoyaltyUpdate
+              message:
+                name: LoyaltyUpdate
+                contentType: application/json
+                payload:
+                  type: object
+                  properties:
+                    customerId:
+                      type: string
+                    points:
+                      type: integer

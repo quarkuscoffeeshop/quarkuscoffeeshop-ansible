@@ -19,6 +19,52 @@ spec:
       referencePolicy:
         type: Source
 ---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: pgo-pdb-access
+rules:
+  - apiGroups: ["policy"]
+    resources: ["poddisruptionbudgets"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: secret-reader
+  namespace: {{ target_project }}
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: pgo-pdb-access-binding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: pgo-pdb-access
+subjects:
+  - kind: ServiceAccount
+    name: pgo
+    namespace: openshift-operators
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: default-sa-secret-reader
+  namespace: {{ target_project }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: secret-reader
+subjects:
+  - kind: ServiceAccount
+    name: default
+    namespace: {{ target_project }}
+---
 apiVersion: build.openshift.io/v1
 kind: BuildConfig
 metadata:
@@ -38,17 +84,20 @@ spec:
   runPolicy: Serial
   source:
     dockerfile: |-
-      FROM fedora:latest
-      RUN yum install -y nc wget curl postgresql
-      RUN curl -OL https://raw.githubusercontent.com/tosin2013/quarkus-cafe-demo-role/"{{ branch }}"/files/init_postgres_db.sh && chmod +x init_postgres_db.sh && mv init_postgres_db.sh /bin/init_postgres_db.sh
+      FROM registry.redhat.io/rhel10/postgresql-16@sha256:e018d238666d08100eead266bc2cb72799243327232760ad55db2844bc72200c
+      USER 0
+      CMD ["sleep", "10000"]
+      RUN curl -OL https://raw.githubusercontent.com/quarkusdroneshop/quarkusdroneshop-ansible/refs/heads/"{{ branch }}"/files/init_postgres_db.sh \
+        && chmod +x init_postgres_db.sh && mv init_postgres_db.sh /bin/init_postgres_db.sh
+      RUN curl -OL https://raw.githubusercontent.com/quarkusdroneshop/quarkusdroneshop-ansible/refs/heads/"{{ branch }}"/files/init_postgres_custom.sh \
+        && chmod +x init_postgres_custom.sh && mv init_postgres_custom.sh /bin/init_postgres_custom.sh
       CMD ["sleep", "10000"]
     type: Dockerfile
   strategy:
     dockerStrategy:
       from:
-        kind: ImageStreamTag
-        name: fedora:latest
-    type: Docker
+        kind: DockerImage
+        name: registry.redhat.io/rhel10/postgresql-16
   successfulBuildsHistoryLimit: 5
   triggers:
   - github:
@@ -108,12 +157,22 @@ spec:
       containers:
       - env:
         - name: PGHOSTNAME
-          value: '{{ postgres_hostname }}'
+          value: 'droneshopdb-primary.{{ target_project }}.svc'
         - name: PGPASSWORD
-          value: '{{ postgres_password }}'
+          value: 'postgres'
         image: image-registry.openshift-image-registry.svc:5000/{{ target_project }}/postgres-utilites:latest
         imagePullPolicy: IfNotPresent
         name: postgres-utilites
+        livenessProbe:
+          exec:
+            command: ["sh", "-c", "pg_isready -h $PGHOSTNAME"]
+          initialDelaySeconds: 15
+          periodSeconds: 30
+        readinessProbe:
+          exec:
+            command: ["sh", "-c", "pg_isready -h $PGHOSTNAME"]
+          initialDelaySeconds: 10
+          periodSeconds: 15
         resources: {}
         terminationMessagePath: /dev/termination-log
         terminationMessagePolicy: File

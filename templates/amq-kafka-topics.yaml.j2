@@ -1,9 +1,9 @@
-apiVersion: kafka.strimzi.io/v1beta2
+apiVersion: kafka.strimzi.io/v1
 kind: KafkaTopic
 metadata:
-  name: barista-in
+  name: qdca10-in
   labels:
-    strimzi.io/cluster: cafe-cluster
+    strimzi.io/cluster: shop-cluster
 spec:
   partitions: 10
   replicas: 3
@@ -11,12 +11,12 @@ spec:
     retention.ms: 604800000
     segment.bytes: 1073741824
 ---
-apiVersion: kafka.strimzi.io/v1beta2
+apiVersion: kafka.strimzi.io/v1
 kind: KafkaTopic
 metadata:
-  name: kitchen-in
+  name: qdca10pro-in
   labels:
-    strimzi.io/cluster: cafe-cluster
+    strimzi.io/cluster: shop-cluster
 spec:
   partitions: 10
   replicas: 3
@@ -24,12 +24,12 @@ spec:
     retention.ms: 604800000
     segment.bytes: 1073741824
 ---
-apiVersion: kafka.strimzi.io/v1beta2
+apiVersion: kafka.strimzi.io/v1
 kind: KafkaTopic
 metadata:
-  name: orders
+  name: orders-in
   labels:
-    strimzi.io/cluster: cafe-cluster
+    strimzi.io/cluster: shop-cluster
 spec:
   partitions: 10
   replicas: 3
@@ -37,12 +37,12 @@ spec:
     retention.ms: 604800000
     segment.bytes: 1073741824
 ---
-apiVersion: kafka.strimzi.io/v1beta2
+apiVersion: kafka.strimzi.io/v1
 kind: KafkaTopic
 metadata:
-  name: consumer-offsets---84e7a678d08f4bd226872e5cdd4eb527fadc1c6a
+  name: orders-up
   labels:
-    strimzi.io/cluster: cafe-cluster
+    strimzi.io/cluster: shop-cluster
 spec:
   partitions: 10
   replicas: 3
@@ -50,25 +50,12 @@ spec:
     retention.ms: 604800000
     segment.bytes: 1073741824
 ---
-apiVersion: kafka.strimzi.io/v1beta2
-kind: KafkaTopic
-metadata:
-  name: web-in
-  labels:
-    strimzi.io/cluster: cafe-cluster
-spec:
-  partitions: 10
-  replicas: 3
-  config:
-    retention.ms: 604800000
-    segment.bytes: 1073741824
----
-apiVersion: kafka.strimzi.io/v1beta2
+apiVersion: kafka.strimzi.io/v1
 kind: KafkaTopic
 metadata:
   name: web-updates
   labels:
-    strimzi.io/cluster: cafe-cluster
+    strimzi.io/cluster: shop-cluster
 spec:
   partitions: 10
   replicas: 3
@@ -76,12 +63,12 @@ spec:
     retention.ms: 604800000
     segment.bytes: 1073741824
 ---
-apiVersion: kafka.strimzi.io/v1beta2
+apiVersion: kafka.strimzi.io/v1
 kind: KafkaTopic
 metadata:
-  name: webui
+  name: loyalty-updates
   labels:
-    strimzi.io/cluster: cafe-cluster
+    strimzi.io/cluster: shop-cluster
 spec:
   partitions: 10
   replicas: 3
@@ -89,12 +76,64 @@ spec:
     retention.ms: 604800000
     segment.bytes: 1073741824
 ---
-apiVersion: kafka.strimzi.io/v1beta2
+apiVersion: kafka.strimzi.io/v1
 kind: KafkaTopic
 metadata:
-  name: web-updates-order-up
+  name: eighty-six
   labels:
-    strimzi.io/cluster:  cafe-cluster
+    strimzi.io/cluster:  shop-cluster
+spec:
+  partitions: 10
+  replicas: 3
+  config:
+    retention.ms: 604800000
+    segment.bytes: 1073741824
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: inventory-in
+  labels:
+    strimzi.io/cluster:  shop-cluster
+spec:
+  partitions: 10
+  replicas: 3
+  config:
+    retention.ms: 604800000
+    segment.bytes: 1073741824
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: inventory-out
+  labels:
+    strimzi.io/cluster:  shop-cluster
+spec:
+  partitions: 10
+  replicas: 3
+  config:
+    retention.ms: 604800000
+    segment.bytes: 1073741824
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: loyalty-member-purchase
+  labels:
+    strimzi.io/cluster:  shop-cluster
+spec:
+  partitions: 10
+  replicas: 3
+  config:
+    retention.ms: 604800000
+    segment.bytes: 1073741824
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: homeoffice-orders-retry
+  labels:
+    strimzi.io/cluster: shop-cluster
 spec:
   partitions: 10
   replicas: 3

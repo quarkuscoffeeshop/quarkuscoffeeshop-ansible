@@ -1,0 +1,12 @@
+apiVersion: operator.tekton.dev/v1alpha1
+kind: TektonConfig
+metadata:
+  name: config
+spec:
+  profile: all
+  targetNamespace: openshift-pipelines
+  pruner:
+    resources:
+      - pipelinerun
+    keep: 10
+    schedule: "0 8 * * *"

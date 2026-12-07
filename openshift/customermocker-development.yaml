@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: customermocker
+  namespace: quarkusdroneshop-demo
+  labels:
+    app: customermocker
+    environment: production
+    category: droneshop
+spec:
+  template:
+    spec:
+      containers:
+       - name: customermocker
+         env:
+           - name: REST_URL
+             valueFrom:
+               configMapKeyRef:
+                 name: droneshop-config
+                 key: REST_URL

@@ -15,46 +15,69 @@
   tags:
     - amq
     - acm-workload
+
+- name: Create Opeator group
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'operator-group.yaml.j2') }}"
+  when: not delete_deployment | bool
+  tags: 
+  - amq
+  - acm-workload
     
+- name: Retrieve AMQ Streams PackageManifest
+  kubernetes.core.k8s_info:
+    api_version: packages.operators.coreos.com/v1
+    kind: PackageManifest
+    name: amq-streams
+    namespace: "{{ project_namespace }}"
+  register: amq_manifest
+  when: not delete_deployment|bool
+  tags:
+    - amq
+    - acm-workload
+
+- name: Determine latest AMQ Streams CSV
+  set_fact:
+    amqstartingCSV: "{{ amq_manifest | json_query('resources[*].status.channels[?name==`' + amqchannel + '`].currentCSV') | first | first }}"
+  when: not delete_deployment|bool
+  tags:
+    - amq
+    - acm-workload
+
 - name: Create AMQ Subscription
   kubernetes.core.k8s:
     state: present
     definition: "{{ lookup('template', 'amq-sub.yaml.j2') }}"
   register: rbac_result
   when: not delete_deployment|bool
-  tags: 
+  tags:
     - amq
     - acm-workload
 
-# wait for AMQ to be ready
 - name: Wait for AMQ CRD to be ready
-  kubernetes.core.k8s_info:
-    api_version: operators.coreos.com/v1alpha1
-    kind: ClusterServiceVersion
-    namespace: "{{ project_namespace }}"
-    field_selectors:
-      - metadata.name={{ amqstartingCSV }}
-  register: r_amq_crd
+  shell: "{{ oc_location }} get csv -n {{ project_namespace }} -o json"
+  register: r_amq_crd_raw
+  changed_when: false
   retries: 20
   delay: 60
-  until: r_amq_crd.resources | list | length == 1
+  until: (r_amq_crd_raw.stdout | from_json | json_query("items[?starts_with(metadata.name, 'amqstreams.') && status.phase=='Succeeded']")) | length == 1
   when: not delete_deployment|bool
-  tags: 
+  tags:
+    - amq
+    - acm-workload
+
+- name: Extract AMQ Streams CSV
+  set_fact:
+    amq_csv_matches: "{{ r_amq_crd_raw.stdout | from_json | json_query(\"items[?starts_with(metadata.name, 'amqstreams.') && status.phase=='Succeeded']\") }}"
+  when: not delete_deployment|bool
+  tags:
     - amq
     - acm-workload
 
 - name: Display AMQ install status
   debug:
-    var: r_amq_crd.resources[0].status
-  when: not delete_deployment|bool
-  tags: 
-    - amq
-    - acm-workload
-
-- name: Setting amq installed fact
-  set_fact:
-    amq_installed: "{{ r_amq_crd.resources[0].status }}"
-  ignore_errors: false
+    var: amq_csv_matches
   when: not delete_deployment|bool
   tags:
     - amq
@@ -62,8 +85,17 @@
 
 - name: fail when AMQ subscription if not ready
   fail:
-    msg: AMQ subscription is not Present on cluster
-  when: amq_installed is not defined and not delete_deployment|bool
+    msg: "AMQ Streams CSV (amqstreams.*) is not in Succeeded phase in namespace {{ project_namespace }}"
+  when: not delete_deployment|bool and (amq_csv_matches | length != 1)
+  tags:
+    - amq
+    - acm-workload
+
+- name: Setting amq installed fact
+  set_fact:
+    amq_installed: "{{ amq_csv_matches[0].status }}"
+  ignore_errors: false
+  when: not delete_deployment|bool
   tags:
     - amq
     - acm-workload
@@ -78,36 +110,19 @@
     - amq
     - acm-workload
 
-- name: Search for all Pods labeled  cafe-cluster-zookeeper
+- name: Search for all Pods labeled shop-cluster-kafka
   kubernetes.core.k8s_info:
     kind: Pod
-    namespace:  "{{ project_namespace }}"
+    namespace: "{{ project_namespace }}"
     label_selectors:
-      - "strimzi.io/name=cafe-cluster-zookeeper"
-    field_selectors:
-      - status.phase=Running
-  register: r_zookeeper_status
-  retries: 200
-  delay: 10
-  until: r_zookeeper_status.resources  | list | length == 3
-  when: not delete_deployment|bool
-  tags:
-    - amq
-    - acm-workload
-
-- name: Search for all Pods labeled  cafe-cluster-kafka
-  kubernetes.core.k8s_info:
-    kind: Pod
-    namespace:  "{{ project_namespace }}"
-    label_selectors:
-      - "strimzi.io/name=cafe-cluster-kafka"
+      - "strimzi.io/name=shop-cluster-kafka,strimzi.io/broker-role=true"
     field_selectors:
       - status.phase=Running
   register: r_kafka_status
   retries: 200
   delay: 10
-  until: r_kafka_status.resources  | list | length == 3
-  when: not delete_deployment|bool
+  until: r_kafka_status.resources | length == 3
+  when: not delete_deployment | bool
   tags:
     - amq
     - acm-workload
@@ -122,24 +137,84 @@
     - amq
     - acm-workload
 
-- name: Create kafdrop
-  kubernetes.core.k8s:
-    state: present
-    namespace:  "{{ project_namespace }}"
-    definition: "{{ lookup('template', 'kafdrop.yaml.j2') }}"
+- name: Retrieve AMQ Streams Console PackageManifest
+  kubernetes.core.k8s_info:
+    api_version: packages.operators.coreos.com/v1
+    kind: PackageManifest
+    name: amq-streams-console
+    namespace: "{{ project_namespace }}"
+  register: amq_console_manifest
   when: not delete_deployment|bool
   tags:
     - amq
     - acm-workload
 
-- name: Remove kafdrop
-  kubernetes.core.k8s:
-    state: absent
-    namespace:  "{{ project_namespace }}"
-    definition: "{{ lookup('template', 'kafdrop.yaml.j2') }}"
-  ignore_errors: yes
-  when: delete_deployment|bool
+- name: Determine latest AMQ Streams Console CSV
+  set_fact:
+    consolestartingCSV: "{{ amq_console_manifest | json_query('resources[*].status.channels[?name==`' + consolechannel + '`].currentCSV') | first | first }}"
+  when: not delete_deployment|bool
   tags:
+    - amq
+    - acm-workload
+
+- name: Create AMQ Console Subscription
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'amq-console-sub.yaml.j2') }}"
+  register: rbac_result
+  when: not delete_deployment|bool
+  tags:
+    - amq
+    - acm-workload
+
+- name: Wait for AMQ Streams Console CSV to be ready
+  shell: "{{ oc_location }} get csv -n {{ project_namespace }} -o json"
+  register: r_console_csv_raw
+  changed_when: false
+  retries: 20
+  delay: 30
+  until: (r_console_csv_raw.stdout | from_json | json_query("items[?starts_with(metadata.name, 'amq-streams-console.') && status.phase=='Succeeded']")) | length == 1
+  when: not delete_deployment|bool
+  tags:
+    - amq
+    - acm-workload
+
+- name: Create Kafka Console
+  kubernetes.core.k8s:
+    state: present
+    namespace:  "{{ project_namespace }}"
+    definition: "{{ lookup('template', 'amq-kafka-console.yaml.j2') }}"
+  when: not delete_deployment|bool
+  tags:
+    - amq
+    - acm-workload
+
+- name: Create Apicurio Registry Subscription
+  kubernetes.core.k8s:
+    state: present
+    definition: "{{ lookup('template', 'apicurio-registry-sub.yaml.j2') }}"
+  register: rbac_result
+  when: not delete_deployment|bool
+  tags: 
+    - amq
+    - acm-workload
+
+- name: Create Apicurio Registry
+  kubernetes.core.k8s:
+    state: present
+    namespace:  "{{ project_namespace }}"
+    definition: "{{ lookup('template', 'apicurio-registry.yaml.j2') }}"
+  when: not delete_deployment|bool
+  retries: 3
+  delay: 60
+  tags:
+    - amq
+    - acm-workload
+
+- name:  Load Registry Schema
+  ansible.builtin.script: files/service-registory.sh
+  when: not delete_deployment|bool
+  tags: 
     - amq
     - acm-workload
 

@@ -4,22 +4,22 @@ metadata:
   annotations:
     openshift.io/host.generated: "true"
   labels:
-    app: quarkuscoffeeshop-web
-    app.kubernetes.io/component: quarkuscoffeeshop-web
-    app.kubernetes.io/instance: quarkuscoffeeshop-web
+    app: quarkusdroneshop-web
+    app.kubernetes.io/component: quarkusdroneshop-web
+    app.kubernetes.io/instance: quarkusdroneshop-web
     app.kubernetes.io/name: ""
-    app.kubernetes.io/part-of: quarkus-cafe
+    app.kubernetes.io/part-of: quarkus-shop
     app.openshift.io/runtime: ""
     app.openshift.io/runtime-version: latest
-    jeremydavis/quarkuscoffeeshop-web: ""
-  name: quarkuscoffeeshop-web
+    jeremydavis/quarkusdroneshop-web: ""
+  name: quarkusdroneshop-web
   namespace: {{ project_namespace }}
 spec:
-  host: quarkuscoffeeshop-web-{{ project_namespace }}.apps.{{ domain }}
+  host: quarkusdroneshop-web-{{ project_namespace }}.apps.{{ domain }}
   port:
     targetPort: 8080-tcp
   to:
     kind: Service
-    name: quarkuscoffeeshop-web
+    name: quarkusdroneshop-web
     weight: 100
   wildcardPolicy: None

@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: droneshop-config
+  namespace: quarkusdroneshop-demo
+data:
+  KAFKA_BOOTSTRAP_URLS: "shop-cluster-kafka-bootstrap:9092"
+  # counter などが orders-up (dataproduct-order-events, Avro) を購読する際の
+  # スキーマ解決に使う。このキー自体がこれまで定義されておらず、
+  # APICURIO_REGISTRY_URL が常に空文字になり、Avro デシリアライズが機能しない
+  # (counter の orders-up チャンネルのオフセットが永久に進まない) 原因だった。
+  APICURIO_REGISTRY_URL: "http://droneshop-apicurioregistry-kafkasql-service.quarkusdroneshop-demo.svc:8080"
+  # web の customer-360 チャンネルが読む dataproduct-customer-360 は、真のマルチクラスタ
+  # 構成では bsite の Flink ジョブが生成したものが MirrorMaker2 経由でミラーされる。
+  # このキー自体がこれまで定義されておらず、web Pod が起動時に
+  # "Missing registry base url, set apicurio.registry.url" でクラッシュしていた
+  # (APICURIO_REGISTRY_URL と同じ「キー未定義→空文字化」のパターン)。
+  # 単一クラスタ構成では bsite が存在しないため、ローカルの Registry にフォールバックする。
+  BSITE_APICURIO_REGISTRY_URL: "http://droneshop-apicurioregistry-kafkasql-service.quarkusdroneshop-demo.svc:8080"
+  STREAM_URL: "http://localhost:8080/dashboard/stream"
+  LOYALTY_STREAM_URL: "http://localhost:8080/dashboard/loyaltystream"
+  CORS_ORIGINS: "http://localhost:8080"
+  REWARD_STREAM_URL: "http://localhost:8080/dashboard/rewards/stream"
+
+  STORE_ID: "TOKYO"
+  PGSQL_URL: "jdbc:postgresql://droneshopdb-ha:5432/droneshopdb?currentSchema=droneshop"
+  QUARKUS_LOG_LEVEL: "INFO"
+  QUARKUSDRONESHOP_LOG_LEVEL: "INFO"
+  JAVA_OPTS_APPEND: "-Dquarkus.profile=prod"

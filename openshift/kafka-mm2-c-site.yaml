@@ -1,0 +1,137 @@
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaMirrorMaker2
+metadata:
+  name: mm2-extended
+  namespace: quarkusdroneshop-demo
+spec:
+  version: 4.1.0
+  replicas: 1
+  enableRestApi: true
+  # NOTE: v1beta2 の clusters[]/connectCluster/sourceCluster/targetCluster は
+  # v1 (A/B サイトで確認済みのストレージバージョン) では廃止されており、
+  # target (Connect自身の内部トピック用クラスタ) と各mirrorのsource が必須。
+  # C-site は sandbox850 として再構築され、外部公開ELBのホスト名/IPが変わった
+  # (droneshop-cluster-kafka-bootstrap-listeners-csite.yaml と
+  # datamesh-ai-agent-platform/deployment/kustomize/base/networkpolicy.yaml を
+  # 2026-07-17 に新ELBへ更新済み)。A/B両サイトで確認された共通の命名規約
+  # (bootstrapServers: shop-cluster-kafka-bootstrap:9092、groupId:
+  # mirrormaker2-cluster 等)を踏襲している。
+  target:
+    alias: "shop-csite"
+    bootstrapServers: "shop-cluster-kafka-bootstrap:9092"
+    configStorageTopic: "mirrormaker2-cluster-configs"
+    offsetStorageTopic: "mirrormaker2-cluster-offsets"
+    statusStorageTopic: "mirrormaker2-cluster-status"
+    groupId: "mirrormaker2-cluster"
+  ports:
+    - name: rest-api
+      port: 8083
+      targetPort: 8083
+      protocol: TCP
+  selector:
+    strimzi.io/name: mm2-extended-mirrormaker2
+  logging:
+    type: inline
+    loggers:
+      connect.root.logger.level: "INFO"
+      org.apache.kafka.connect.mirror.MirrorSourceConnector: "DEBUG"
+      org.apache.kafka.connect.mirror.CheckpointTask: "DEBUG"
+      org.apache.kafka.connect.mirror.HeartbeatTask: "DEBUG"
+      org.apache.kafka.connect.mirror.MirrorClient: "DEBUG"
+      org.apache.kafka.connect.mirror.OffsetSyncStore: "DEBUG"
+  mirrors:
+    - source:
+        alias: "shop-asite"
+        bootstrapServers: "external-shop-cluster-kafka-asite:9094"
+      # dataproduct-order-events は他の dataproduct.* トピックと同じ
+      # コネクタ/タスクにまとめて載せると (原因不明だが) パーティション0しか
+      # discovery されず同期が事実上停止する既知の問題があるため、ここでは
+      # 除外し、専用の隔離コネクタ (kafka-mm2-c-site-order-events.yaml) で
+      # 個別にミラーする。
+      topicsPattern: "^(dataproduct(?!-order-events$).*|qdca10-in|qdca10pro-in|orders.*|web.*|inventory.*|eighty-six.*|rewards|loyalty-updates.*)$"
+      groupsPattern: ".*"
+      sourceConnector:
+        enabled: true
+        # tasks.max がデフォルト値の 1 (シングルタスク) だと、topicsPattern に
+        # 一致する全トピック・全パーティションを1タスクが直列処理することになり、
+        # 注文が集中する時間帯にスループット不足で複製が数分〜数十分遅延し、
+        # 下流の消費側(qdca10等)で処理が滞留する原因になる。
+        # ソース側トピックのパーティション数(10)に合わせて並列化する。
+        tasksMax: 10
+        config:
+          bootstrap.servers: "external-shop-cluster-kafka-asite:9094"
+          replication.policy.class: "org.apache.kafka.connect.mirror.DefaultReplicationPolicy"
+          replication.policy.separator: "."
+          consumer.fetch.min.bytes: "1"
+          consumer.fetch.max.wait.ms: "10"
+          consumer.max.poll.records: "500"
+          producer.linger.ms: "0"
+          producer.batch.size: "16384"
+          emit.heartbeats.enabled: true
+          emit.checkpoints.enabled: true
+          sync.group.offsets.enabled: true
+          sync.topic.acls.enabled: false
+          refresh.topics.enabled: true
+          refresh.groups.enabled: true
+          auto.create.topics.enable: true
+          security.protocol: SASL_PLAINTEXT
+          sasl.mechanism: SCRAM-SHA-512
+          sasl.jaas.config: "${SASL_JAAS_CONFIG}"
+          producer.request.timeout.ms: 60000
+          consumer.request.timeout.ms: 60000
+          consumer.metadata.fetch.timeout.ms: 60000
+          offset-syncs.topic.replication.factor: 1
+          refresh.topics.interval.seconds: 10
+          client.dns.lookup: use_all_dns_ips
+          config.storage.topic: mirrormaker2-cluster-configs
+          offset.storage.topic: mirrormaker2-cluster-offsets
+          status.storage.topic: mirrormaker2-cluster-status
+    - source:
+        alias: "shop-bsite"
+        bootstrapServers: "external-shop-cluster-kafka-bsite:9094"
+      topicsPattern: "^(dataproduct.*|qdca10-in|qdca10pro-in|orders.*|web.*|inventory.*|eighty-six.*|loyalty-updates.*)$"
+      groupsPattern: ".*"
+      sourceConnector:
+        enabled: true
+        tasksMax: 10
+        config:
+          bootstrap.servers: "external-shop-cluster-kafka-bsite:9094"
+          replication.policy.class: "org.apache.kafka.connect.mirror.DefaultReplicationPolicy"
+          replication.policy.separator: "."
+          consumer.fetch.min.bytes: "1"
+          consumer.fetch.max.wait.ms: "10"
+          consumer.max.poll.records: "500"
+          producer.linger.ms: "0"
+          producer.batch.size: "16384"
+          emit.heartbeats.enabled: true
+          emit.checkpoints.enabled: true
+          sync.group.offsets.enabled: true
+          sync.topic.acls.enabled: false
+          refresh.topics.enabled: true
+          refresh.groups.enabled: true
+          auto.create.topics.enable: true
+          security.protocol: SASL_PLAINTEXT
+          sasl.mechanism: SCRAM-SHA-512
+          sasl.jaas.config: "${SASL_JAAS_CONFIG}"
+          producer.request.timeout.ms: 60000
+          consumer.request.timeout.ms: 60000
+          consumer.metadata.fetch.timeout.ms: 60000
+          offset-syncs.topic.replication.factor: 1
+          refresh.topics.interval.seconds: 10
+          client.dns.lookup: use_all_dns_ips
+          config.storage.topic: mirrormaker2-cluster-configs
+          offset.storage.topic: mirrormaker2-cluster-offsets
+          status.storage.topic: mirrormaker2-cluster-status
+  template:
+    connectContainer:
+      env:
+        - name: KAFKA_CONNECT_REST_ADVERTISED_HOST_NAME
+          value: "mm2-extended-mirrormaker2"
+        - name: KAFKA_CONNECT_REST_PORT
+          value: "8083"
+        - name: SASL_JAAS_CONFIG
+          valueFrom:
+            secretKeyRef:
+              name: quarkusdroneshop-user
+              key: sasl.jaas.config
+

@@ -1,4 +1,4 @@
-# Default values for quarkuscoffeeshop-charts.
+# Default values for quarkusdroneshop-charts.
 # This is a YAML-formatted file.
 # Declare variables to be passed into your templates.
 
@@ -7,42 +7,41 @@ projectnamespace: {{ project_namespace }}
 domain: {{ domain }}
 kafka_cluster_name: {{ kafka_cluster_name }}
 version:
-  barista: {{ version_barista }}
+  QDCA10: {{ version_QDCA10 }}
   counter: {{ version_counter }}
   customermocker: {{ version_customermocker }}
   inventory:  {{ version_inventory }}
-  kitchen: {{ version_kitchen }}
+  QDCA10Pro: {{ version_QDCA10Pro }}
   customerloyalty: {{ version_customerloyalty }}
   web: {{ version_web }}
 replica_count:
-  barista: {{ replica_barista }}
+  QDCA10: {{ replica_QDCA10 }}
   counter: {{ replica_counter }}
   customermocker: {{ replica_customermocker }}
   inventory:  {{ replica_inventory }}
-  kitchen: {{ replica_kitchen }}
+  QDCA10Pro: {{ replica_QDCA10Pro }}
   customerloyalty: {{ replica_customerloyalty }}
   web: {{ replica_web }}
-{% if  single_mongodb_install  == False and skip_mongodb_operator_install == False %}
-mongodb_url: mongodb://{{ mongodb_username }}:{{ mongodb_password }}+srv@quarkus-coffeeshop-replica-set-0.quarkus-coffeeshop-replica-set-svc.{{ project_namespace }}.svc.cluster.local:27017,quarkus-coffeeshop-replica-set-1.quarkus-coffeeshop-replica-set-svc.{{ project_namespace }}.svc.cluster.local:27017,quarkus-coffeeshop-replica-set-2.quarkus-coffeeshop-replica-set-svc.{{ project_namespace }}.svc.cluster.local:27017/cafedb?replicaSet=quarkus-coffeeshop-replica-set
+{% if  single_mongodb_install  == false and skip_mongodb_operator_install == false %}
+mongodb_url: mongodb://{{ mongodb_username }}:{{ mongodb_password }}+srv@quarkus-droneshop-replica-set-0.quarkus-droneshop-replica-set-svc.{{ project_namespace }}.svc.cluster.local:27017,quarkus-droneshop-replica-set-1.quarkus-droneshop-replica-set-svc.{{ project_namespace }}.svc.cluster.local:27017,quarkus-droneshop-replica-set-2.quarkus-droneshop-replica-set-svc.{{ project_namespace }}.svc.cluster.local:27017/shopdb?replicaSet=quarkus-droneshop-replica-set
 mongodb_username: {{ mongodb_username }}
 mongodb_password: {{ mongodb_password }}
-{% elif skip_mongodb_operator_install == False and single_mongodb_install == True %}
-mongodb_url: mongodb://mongodb:mongodb@mongodb:27017/cafedb
+{% elif skip_mongodb_operator_install == false and single_mongodb_install == true %}
+mongodb_url: mongodb://mongodb:mongodb@mongodb:27017/shopdb
 mongodb_username: mongodb
 mongodb_password: mongodb
-{% elif skip_mongodb_operator_install  == True  and  single_mongodb_install  == True %}
-pgsql_url: jdbc:postgresql://{{ postgres_hostname }}:5432/coffeeshopdb?currentSchema=coffeeshop
+{% elif skip_mongodb_operator_install  == true  and  single_mongodb_install  == true %}
+pgsql_url: jdbc:postgresql://{{ postgres_hostname }}:5432/droneshopdb?currentSchema=droneshop
 pgsql_username: {{ pgsql_username }}
 pgsql_password: '{{ postgres_password }}'
 {% endif %}
 storeid: {{ storeid }}
 quarkus_log_level: {{ quarkus_log_level }}
-quarkuscoffeeshop_log_level: {{ quarkuscoffeeshop_log_level }}
-
+quarkusdroneshop_log_level: {{ quarkusdroneshop_log_level }}
 
 # Helm chart variables
 Release:
-  Name: quarkuscoffeeshop-deployment
+  Name: quarkusdroneshop-deployment
   release-namespace: {{ project_namespace }}
 
 replicaCount: 1

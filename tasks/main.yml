@@ -1,68 +1,57 @@
 ---
-# tasks file for quarkus-cafe-demo-role
+# tasks file for quarkus-shop-demo-role
 - name: Configure settings environment using OpenShift token
   block:
     - name: Login Cluster
       include_tasks: login-to-cluster.yml
       tags: always 
 
-    - name: Configure ACM 
-      include_tasks: acm-deployment.yml
+    - name: Configure ACM (multi-cluster management)
+      include_tasks: acm-multicluster.yml
       when: not delete_deployment | bool
-      tags: 
-        - quay
-        - gogs
-        - pipelines
-        - gitops
+      tags:
+        - acm
 
-    - name: ACM Workload 
-      include_tasks: acm-project-workloads.yml
-      when: not delete_deployment | bool
-      tags: 
-        - acm-workload
-
-    - name: remove  ACM deployment
-      include_tasks: remove-acm-deployment.yml
+    - name: remove ACM deployment
+      include_tasks: remove-acm-multicluster.yml
       when: delete_deployment | bool
-      tags: 
-        - quay
-        - gogs
-        - pipelines
-        - gitops
-        - acm-workload
+      tags:
+        - acm
 
     - name: Create Quarkus project 
       include_tasks: create-project.yml
+      when: not delete_deployment | bool
       tags: always
-
+        
     - name: AMQ Streams installation
       include_tasks: amq-streams-install.yml
+      when: not delete_deployment | bool
       tags: 
         - amq
 
     - name: Deploy Cloud Native Postgres for Kubernetes
       include_tasks: crunchy-operator-install.yml
+      when: not delete_deployment | bool
       tags: 
         - postgres
         - helm
 
     - name: Configure Postgres Database
       include_tasks: configure-postgres.yml
-      tags: 
+      when: not delete_deployment | bool
+      tags:
         - postgres
         - helm
 
-    - name: Installing Single mongodb database
-      include_tasks: mongodb.yml
+    - name: Deploy droneshopdb watchdog CronJob
+      include_tasks: deploy-db-watchdog.yml
       tags:
-       - mongodb
-
-    - name: MongoDB Operator installation
-      include_tasks: mongodb-operator-install.yml
-      tags:
-       - mongodb-operator
+        - postgres
+        - helm
+        - watchdog
 
     - name: Deploy Quarkus Cafe Helm Chart
       include_tasks: helm-chart.yml
+      when: not delete_deployment | bool
       tags:
        - helm

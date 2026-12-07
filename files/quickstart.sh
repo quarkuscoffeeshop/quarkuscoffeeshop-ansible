@@ -20,14 +20,14 @@ echo "AMQ_STREAMS=$(echo $AMQ_STREAMS)" >> $HOME/env.variables
 echo "CONFIGURE_POSTGRES=$(echo $CONFIGURE_POSTGRES)" >> $HOME/env.variables
 echo "HELM_DEPLOYMENT=$(echo $HELM_DEPLOYMENT)" >> $HOME/env.variables
 echo "DELETE_DEPLOYMENT=$(echo $DELETE_DEPLOYMENT)" >> $HOME/env.variables
-echo "MONGODB_OPERATOR=n" >> $HOME/env.variables
-echo "MONGODB=n" >> $HOME/env.variables
+echo "MONGODB_OPERATOR=$(echo $MONGODB_OPERATOR)" >> $HOME/env.variables
+echo "MONGODB=$(echo $MONGODB)" >> $HOME/env.variables
 cat $HOME/env.variables
 echo "********************************************************************************"
 sleep 5s
 if [ $DELETE_DEPLOYMENT == "true" ]; then
    echo "Deleting deployment..."
-   /opt/workspace/files/deploy-quarkuscoffeeshop-ansible.sh  -d ${CLUSTER_DOMAIN_NAME} -t  ${TOKEN}  -s STORE-${RANDOM_STRING} -u true
+   /opt/workspace/files/deploy-quarkusdroneshop-ansible.sh  -d ${CLUSTER_DOMAIN_NAME} -t  ${TOKEN}  -s STORE-${RANDOM_STRING} -u true
 else 
-    /opt/workspace/files/deploy-quarkuscoffeeshop-ansible.sh  -d ${CLUSTER_DOMAIN_NAME} -t  ${TOKEN}  -s STORE-${RANDOM_STRING}
+   /opt/workspace/files/deploy-quarkusdroneshop-ansible.sh  -d ${CLUSTER_DOMAIN_NAME} -t  ${TOKEN}  -s STORE-${RANDOM_STRING}
 fi

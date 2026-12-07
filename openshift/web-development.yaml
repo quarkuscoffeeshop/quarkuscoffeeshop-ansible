@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: quarkusdroneshop-demo
+  labels:
+    app: web
+    environment: production
+    category: droneshop
+spec:
+  template:
+    spec:
+      containers:
+       - name: web
+         env:
+           - name: KAFKA_BOOTSTRAP_URLS
+             valueFrom:
+               configMapKeyRef:
+                 name: droneshop-config
+                 key: KAFKA_BOOTSTRAP_URLS
+           - name: STREAM_URL
+             valueFrom:
+               configMapKeyRef:
+                 name: droneshop-config
+                 key: STREAM_URL
+           - name: LOYALTY_STREAM_URL
+             valueFrom:
+               configMapKeyRef:
+                 name: droneshop-config
+                 key: LOYALTY_STREAM_URL
+           - name: CORS_ORIGINS
+             valueFrom:
+               configMapKeyRef:
+                 name: droneshop-config
+                 key: CORS_ORIGINS
+           - name: STORE_ID
+             valueFrom:
+               configMapKeyRef:
+                 name: droneshop-config
+                 key: STORE_ID
